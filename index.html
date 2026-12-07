@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,11 +11,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: premium language app, calm and confident, warm to a 14-year-old
-   IDEA: a deck of study cards on a clean desk; one coral accent from the basketball on the class sheet
-   PICTURE: home hero of fanned cards; in practice the card itself is the picture
-   COLOUR and TYPE: cool tinted neutrals in OKLCH, coral accent, soft verdict tints; SF Pro Rounded with Nunito fallback
-   LAYOUT: home (streak, hero, direction, grouped topics), practice (progress, card, mic), slide-up result, summary */
+/* VOICE: premium language app with Duolingo-style rewards, warm to a 14-year-old
+   IDEA: a deck of study cards on a clean desk that pays out XP, streaks and trophies
+   PICTURE: home hero of fanned cards; practice card; a trophy on lesson complete; a flame on streak day
+   COLOUR and TYPE: cool tinted neutrals in OKLCH, coral accent, amber XP, green accuracy, blue time; SF Pro Rounded with Nunito fallback
+   LAYOUT: home (chips, daily goal, hero, review, direction, topics), practice, result sheet, lesson complete, streak */
 :root{color-scheme:light dark;
 --bg:light-dark(oklch(.975 .004 275),oklch(.18 .006 275));
 --card:light-dark(#fff,oklch(.235 .007 275));
@@ -25,11 +25,14 @@
 --track:light-dark(oklch(.925 .006 275),oklch(.3 .007 275));
 --acc:light-dark(oklch(.66 .19 38),oklch(.7 .15 38));
 --accSoft:light-dark(oklch(.95 .03 38),oklch(.3 .05 38));
+--xp:light-dark(oklch(.74 .16 75),oklch(.8 .13 80));
 --ok:light-dark(oklch(.56 .14 152),oklch(.74 .13 152));--okbg:light-dark(oklch(.965 .035 152),oklch(.27 .045 152));
 --bad:light-dark(oklch(.58 .19 25),oklch(.72 .14 25));--badbg:light-dark(oklch(.965 .025 25),oklch(.28 .05 25));
---sh:light-dark(0 0 0 1px oklch(0 0 0/.05),0 0 0 1px oklch(1 0 0/.07)),light-dark(0 1px 2px -1px oklch(0 0 0/.06),0 0 #0000),light-dark(0 8px 24px -6px oklch(.3 .02 275/.12),0 0 #0000);
+--blue:light-dark(oklch(.6 .15 245),oklch(.74 .12 245));
+--sh:0 0 0 1px oklch(0 0 0/.05),0 1px 2px -1px oklch(0 0 0/.06),0 8px 24px -6px oklch(.3 .02 275/.12);
 --ease:cubic-bezier(.23,1,.32,1);--drawer:cubic-bezier(.32,.72,0,1)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--sh:0 0 0 1px oklch(1 0 0/.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sh:0 0 0 1px oklch(1 0 0/.08)}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
@@ -40,6 +43,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
 .view{display:none;flex:1;flex-direction:column}.view.on{display:flex;animation:fade .3s var(--ease)}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.ic{width:1em;height:1em;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -47,51 +51,80 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <div class="app">
 
 <style>
-.hdr{display:flex;align-items:center;justify-content:space-between;height:48px;margin-top:4px}
-.hdr .hi{font-weight:800;color:var(--mute);font-size:15px}
-.streak{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 10px;border-radius:99px;background:var(--card);box-shadow:var(--sh);font-weight:900;font-size:15px;font-variant-numeric:tabular-nums}
-.streak svg{width:18px;height:18px;color:var(--acc)}
-.home h1{font-weight:900;font-size:36px;line-height:1.05;letter-spacing:-.025em;margin:6px 0 18px;text-wrap:balance}
-.hero{position:relative;overflow:hidden;border-radius:26px;padding:22px 20px 20px;color:#fff;background:linear-gradient(135deg in oklch,oklch(.7 .18 45),oklch(.6 .21 22));box-shadow:0 14px 30px -12px oklch(.6 .2 30/.55);min-height:178px}
+.hdr{display:flex;align-items:center;gap:8px;height:48px;margin-top:4px}
+.hdr .hi{flex:1;font-weight:800;color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px 0 10px;border-radius:99px;background:var(--card);box-shadow:var(--sh);font-weight:900;font-size:15px;font-variant-numeric:tabular-nums}
+.chip svg{width:18px;height:18px}
+.chip.fire svg{color:var(--acc)}.chip.bolt svg{color:var(--xp)}
+.chip.snd{width:36px;padding:0;justify-content:center;color:var(--mute)}
+.home h1{font-weight:900;font-size:36px;line-height:1.05;letter-spacing:-.025em;margin:6px 0 16px;text-wrap:balance}
+.goal{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:16px 16px 14px;margin-bottom:14px}
+.goal .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:900}
+.goal .row span:last-child{color:var(--mute);font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.gbar{height:12px;border-radius:99px;background:var(--track);margin:10px 0 8px;overflow:hidden}
+.gbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg in oklch,oklch(.8 .15 85),oklch(.72 .17 60));transition:width .8s var(--ease)}
+.goal small{color:var(--mute);font-weight:700;font-size:14px}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:22px 20px 20px;color:#fff;background:linear-gradient(135deg in oklch,oklch(.7 .18 45),oklch(.6 .21 22));box-shadow:0 14px 30px -12px oklch(.6 .2 30/.55);min-height:170px}
 .hero::after{content:"";position:absolute;inset:0;opacity:.14;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");pointer-events:none}
 .hero h2{position:relative;z-index:1;font-weight:900;font-size:26px;line-height:1.1;margin:0;max-width:58%}
-.hero p{position:relative;z-index:1;margin:6px 0 16px;font-weight:700;font-size:15px;opacity:.9;max-width:58%}
+.hero p{position:relative;z-index:1;margin:6px 0 16px;font-weight:700;font-size:15px;opacity:.92;max-width:58%}
 .hero .go{position:relative;z-index:1;height:44px;padding:0 22px;border-radius:99px;background:oklch(.2 .02 30);color:#fff;font-weight:900;font-size:16px}
-.fan{position:absolute;right:-6px;top:22px;width:46%;height:150px;z-index:0}
+.fan{position:absolute;right:-6px;top:18px;width:46%;height:150px;z-index:0}
 .fan div{position:absolute;right:18px;top:8px;width:108px;height:136px;border-radius:16px;background:#fff;box-shadow:0 10px 24px -8px oklch(.3 .1 30/.5);display:grid;place-items:center;font-weight:900;color:oklch(.25 .02 275);font-size:19px;text-align:center;line-height:1.1}
 .fan div:nth-child(1){transform:rotate(14deg) translate(18px,6px);opacity:.55}
 .fan div:nth-child(2){transform:rotate(5deg) translate(6px,2px);opacity:.8}
 .fan div:nth-child(3){transform:rotate(-6deg)}
 .fan small{display:block;font-size:12px;color:oklch(.66 .19 38);font-weight:800;margin-top:6px}
+.review{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:14px;border-radius:22px;background:var(--card);box-shadow:var(--sh);text-align:left}
+.review .tile{background:oklch(.64 .19 25)}
+.review b{display:block;font-weight:900}
+.review small{color:var(--mute);font-weight:700;font-size:14px}
+.badge{margin-left:auto;min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:var(--bad);color:#fff;font-weight:900;font-size:15px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
 .lab{font-size:14px;font-weight:800;color:var(--mute);margin:24px 4px 10px}
-.seg{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--track);border-radius:14px;padding:4px}
-.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:10px;background:var(--card);box-shadow:var(--sh);transition:transform .3s var(--ease)}
-.seg button{position:relative;z-index:1;border-radius:10px;min-height:42px;font-weight:800;font-size:15px;color:var(--mute);transition:color .2s ease,scale .15s var(--ease)}
+.seg{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--track);border-radius:14px;padding:4px}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/2);border-radius:10px;background:var(--card);box-shadow:var(--sh);transition:transform .3s var(--ease)}
+.seg button{position:relative;z-index:1;border-radius:10px;min-height:44px;font-weight:800;font-size:15px;color:var(--mute);transition:color .2s ease,scale .15s var(--ease)}
 .seg button[aria-pressed=true]{color:var(--ink)}
 .group{background:var(--card);border-radius:22px;box-shadow:var(--sh);overflow:hidden}
-.topic{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;min-height:70px;text-align:left;border-radius:0}
+.topic{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;min-height:74px;text-align:left}
 .topic:active{scale:1;background:var(--line)}
 .topic+.topic{box-shadow:inset 0 1px 0 var(--line)}
 .tile{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:#fff;background:oklch(.68 .15 var(--h));box-shadow:inset 0 -2px 0 oklch(0 0 0/.12)}
 .tile svg{width:22px;height:22px}
 .topic .tx{flex:1}
 .topic b{display:block;font-weight:800;font-size:17px;line-height:1.2}
-.topic small{color:var(--mute);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
-.topic small em{font-style:normal;color:var(--ok)}
+.topic small{color:var(--mute);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.tbar{display:block;height:6px;border-radius:99px;background:var(--track);margin:6px 0 4px;overflow:hidden}
+.tbar i{display:block;height:100%;border-radius:99px;background:var(--ok)}
 .chev{flex:none;color:var(--mute);width:18px;height:18px}
 .note{color:var(--mute);font-size:13px;line-height:1.4;margin:16px 6px 4px;text-wrap:pretty}
 </style>
-<section class="view home on" id="home" aria-label="Elige un tema">
-  <div class="hdr"><span class="hi">Unidad 9 · Los deportes</span><span class="streak" id="streak" aria-label="Day streak"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.4 2.5 1.6 0 2.6-1.3 2.3-3.4C17.8 10.3 19 12.8 19 15a7 7 0 1 1-14 0c0-4.6 4-7.2 7-13z"/></svg><span id="streakN">0</span></span></div>
+<section class="view home on" id="home">
+  <div class="hdr">
+    <span class="hi">Unidad 9 · Los deportes</span>
+    <button class="chip snd" id="snd" type="button"></button>
+    <span class="chip fire" id="streakChip"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.4 2.5 1.6 0 2.6-1.3 2.3-3.4C17.8 10.3 19 12.8 19 15a7 7 0 1 1-14 0c0-4.6 4-7.2 7-13z"/></svg><span id="streakN">0</span></span>
+    <span class="chip bolt" id="xpChip"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span id="xpN">0</span></span>
+  </div>
   <h1>¿Cómo se dice?</h1>
+  <div class="goal">
+    <div class="row"><span data-t="goal">Daily goal</span><span id="goalN">0/50 XP</span></div>
+    <div class="gbar"><i id="goalBar"></i></div>
+    <small id="goalS"></small>
+  </div>
   <div class="hero">
     <div class="fan" aria-hidden="true"><div>the goal</div><div>to swim</div><div>el gol<small>the goal</small></div></div>
     <h2 data-t="quick">Quick mix</h2>
     <p data-t="quickSub">10 words from every topic</p>
     <button class="go" id="quick" type="button" data-t="start">Start</button>
   </div>
+  <button class="review" id="reviewBtn" type="button">
+    <span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span>
+    <span><b data-t="review">Review mistakes</b><small data-t="reviewSub">Words you got wrong come back here</small></span>
+    <span class="badge" id="reviewN">0</span>
+  </button>
   <p class="lab" data-t="direction">Practice direction</p>
-  <div class="seg" id="dirs" role="group" aria-label="Practice direction"><i id="segPill"></i></div>
+  <div class="seg" id="dirs" role="group"></div>
   <p class="lab" data-t="topics">Topics</p>
   <div class="group" id="topics"></div>
   <p class="note" data-t="note"></p>
@@ -101,16 +134,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .top{display:flex;align-items:center;gap:12px;height:48px}
 .x{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:var(--sh)}
 .x svg{width:16px;height:16px}
-.segs{flex:1;display:flex;gap:4px}
-.segs i{flex:1;height:6px;border-radius:99px;background:var(--track);transition:background-color .3s ease}
-.segs i.d{background:var(--ok)}.segs i.m{background:var(--bad)}
+.prog{flex:1;position:relative}
+.combo{position:absolute;left:0;bottom:12px;font-size:12px;font-weight:900;color:var(--acc);display:flex;align-items:center;gap:4px;opacity:0;transform:translateY(4px);transition:opacity .25s var(--ease),transform .25s var(--ease);white-space:nowrap}
+.combo.on{opacity:1;transform:none}
+.combo svg{width:13px;height:13px}
+.pbar{height:14px;border-radius:99px;background:var(--track);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg in oklch,oklch(.72 .17 48),oklch(.64 .2 30));box-shadow:inset 0 3px 0 oklch(1 0 0/.3);transition:width .45s var(--ease)}
+.pbar.hot i{background:linear-gradient(90deg in oklch,oklch(.8 .16 85),oklch(.66 .2 35))}
 .count{flex:none;font-weight:800;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
-.stage{flex:1;display:flex;flex-direction:column;margin-top:18px;min-height:300px;max-height:470px}
+.stage{position:relative;flex:1;display:flex;flex-direction:column;margin-top:18px;min-height:300px;max-height:470px}
 .card{position:relative;flex:1;background:var(--card);border-radius:30px;box-shadow:var(--sh);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:56px 22px 30px;text-align:center}
 .card.in{animation:cardIn .34s var(--ease)}
 @keyframes cardIn{from{opacity:0;transform:translateX(28px) scale(.98)}}
 .card.shake{animation:shake .36s ease}
 @keyframes shake{16%{transform:translateX(-10px)}33%{transform:translateX(10px)}50%{transform:translateX(-6px)}66%{transform:translateX(6px)}83%{transform:translateX(-3px)}}
+.card.win{animation:win .4s var(--ease)}
+@keyframes win{40%{transform:scale(1.025)}}
 .ask{position:absolute;top:22px;left:0;right:0;margin:0;color:var(--mute);font-weight:800;font-size:14px}
 .word{font-weight:900;font-size:clamp(2.1rem,1.4rem + 4vw,3.2rem);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance;overflow-wrap:anywhere}
 .hint{color:var(--mute);font-weight:800;font-size:15px;margin:10px 0 0;min-height:22px}
@@ -123,19 +162,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .spk{position:absolute;bottom:14px;right:14px;width:44px;height:44px;border-radius:14px;background:var(--accSoft);color:var(--acc);display:none;place-items:center}
 .spk.on{display:grid}
 .spk svg{width:22px;height:22px}
-.spk.playing svg{animation:pulse .6s ease 2}
-@keyframes pulse{50%{transform:scale(1.15)}}
+.xpfly{position:absolute;left:50%;top:16%;z-index:4;pointer-events:none;font-weight:900;font-size:22px;color:var(--xp);display:flex;align-items:center;gap:4px;translate:-50% 0;animation:fly 1.1s var(--ease) forwards;text-shadow:0 2px 0 oklch(0 0 0/.08)}
+.xpfly svg{width:20px;height:20px}
+@keyframes fly{0%{opacity:0;transform:translateY(10px) scale(.8)}20%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-70px) scale(1)}}
 </style>
-<section class="view" id="play" aria-label="Práctica">
+<section class="view" id="play">
   <div class="top">
-    <button class="x" id="quit" type="button" aria-label="Back to topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="segs" id="segs" role="progressbar" aria-label="Progress"></div>
+    <button class="x" id="quit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="prog"><span class="combo" id="combo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.4 2.5 1.6 0 2.6-1.3 2.3-3.4C17.8 10.3 19 12.8 19 15a7 7 0 1 1-14 0c0-4.6 4-7.2 7-13z"/></svg><span id="comboT"></span></span><div class="pbar" id="pbar" role="progressbar"><i id="pfill"></i></div></div>
     <span class="count" id="count">1/10</span>
   </div>
-  <div class="stage">
+  <div class="stage" id="stage">
     <div class="card" id="card">
       <p class="ask" id="ask"></p>
-      <button class="spk" id="spk" type="button" aria-label="Play the Spanish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+      <button class="spk" id="spk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
       <p class="word" id="word"></p>
       <p class="hint" id="hint"></p>
       <div class="flip" id="flip"><div><div class="ans"><p class="answer" id="answer"></p></div></div></div>
@@ -171,20 +211,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 </style>
   <div class="ctl">
     <div id="speakBox" style="display:flex;flex-direction:column;align-items:center">
-      <button class="mic" id="mic" type="button" aria-label="Tap and say the answer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-      <p class="micl" id="micl" aria-live="polite">Tap and say it</p>
+      <button class="mic" id="mic" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <p class="micl" id="micl" aria-live="polite"></p>
     </div>
     <div class="alt" id="alt">
-      <button class="txt" id="typeBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg><span id="typeL">Type it</span></button>
-      <button class="txt" id="showBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="showL">Show answer</span></button>
+      <button class="txt" id="typeBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg><span id="typeL"></span></button>
+      <button class="txt" id="showBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="showL"></span></button>
     </div>
     <form class="typer" id="typer" autocomplete="off">
-      <input id="typeIn" name="answer" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer">
-      <div class="row2"><button class="btn sec" id="typeCancel" type="button">Back</button><button class="btn pri" id="typeOk" type="submit">Check</button></div>
+      <input id="typeIn" name="answer" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      <div class="row2"><button class="btn sec" id="typeCancel" type="button"></button><button class="btn pri" id="typeOk" type="submit"></button></div>
     </form>
     <div class="selfq" id="selfq">
-      <p id="selfQ">Did you know it?</p>
-      <div class="row2"><button class="btn no" id="selfNo" type="button">Not yet</button><button class="btn yes" id="selfYes" type="button">Yes</button></div>
+      <p id="selfQ"></p>
+      <div class="row2"><button class="btn no" id="selfNo" type="button"></button><button class="btn yes" id="selfYes" type="button"></button></div>
     </div>
   </div>
 </section>
@@ -201,43 +241,70 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}}
 .vs{margin:8px 0 0;font-weight:800;font-size:18px}
 .vh{margin:2px 0 18px;color:var(--mute);font-size:15px;font-weight:700;min-height:4px}
-.ok .btn.go2{background:var(--ok);color:#fff}.bad .btn.go2{background:var(--bad);color:#fff}
-.btn.go2{box-shadow:inset 0 -3px 0 oklch(0 0 0/.14)}
-.ok .btn.go2,.bad .btn.go2{color:light-dark(#fff,oklch(.18 .02 275))}
+.ok .btn.go2{background:var(--ok)}.bad .btn.go2{background:var(--bad)}
+.btn.go2{color:light-dark(#fff,oklch(.18 .02 275));box-shadow:inset 0 -3px 0 oklch(0 0 0/.14)}
 </style>
 <div class="sheet" id="sheet" role="status" aria-live="polite">
-  <div class="in">
-    <p class="vt" id="vt"></p>
-    <p class="vs" id="vs"></p>
-    <p class="vh" id="vh"></p>
-    <button class="btn go2" id="go" type="button">Continue</button>
-  </div>
+  <div class="in"><p class="vt" id="vt"></p><p class="vs" id="vs"></p><p class="vh" id="vh"></p><button class="btn go2" id="go" type="button"></button></div>
 </div>
 
 <style>
 .done{align-items:center;text-align:center;justify-content:center}
-.ringwrap{position:relative;width:180px;height:180px;margin:8px auto 18px}
-.ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ringwrap .num{position:absolute;inset:0;display:grid;place-items:center;align-content:center}
-.ringwrap b{font-weight:900;font-size:46px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.ringwrap small{color:var(--mute);font-weight:800;font-size:14px;margin-top:4px}
-.done h2{font-weight:900;font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:0}
+.trophy{width:150px;height:150px;margin:0 auto 6px;animation:bounceIn .7s var(--ease)}
+@keyframes bounceIn{0%{opacity:0;transform:scale(.6) translateY(20px)}60%{opacity:1;transform:scale(1.06)}100%{transform:none}}
+.trophy .sp{transform-origin:center;transform-box:fill-box;animation:twinkle 1.8s ease-in-out infinite}
+.trophy .sp:nth-of-type(2){animation-delay:.5s}.trophy .sp:nth-of-type(3){animation-delay:1s}
+@keyframes twinkle{50%{transform:scale(.4);opacity:.4}}
+.done h2{font-weight:900;font-size:32px;line-height:1.08;letter-spacing:-.02em;margin:0;color:var(--xp)}
 .done .sub{color:var(--mute);font-weight:700;margin:6px 0 20px;text-wrap:balance}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;margin-bottom:18px}
+.st{border-radius:16px;border:2.5px solid var(--c);background:var(--c);overflow:hidden;opacity:0;animation:tile .45s var(--ease) forwards}
+.st:nth-child(2){animation-delay:.12s}.st:nth-child(3){animation-delay:.24s}
+@keyframes tile{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.st b{display:block;color:#fff;font-size:12px;font-weight:900;padding:4px 0 3px;letter-spacing:.02em}
+.st span{display:flex;align-items:center;justify-content:center;gap:5px;background:var(--card);border-radius:12px;min-height:52px;font-weight:900;font-size:19px;color:var(--c);font-variant-numeric:tabular-nums}
+.st svg{width:18px;height:18px}
 .miss{width:100%;text-align:left;background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:4px 16px;margin-bottom:18px}
-.miss div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:13px 0;font-size:16px;font-weight:700}
-.miss div+div{box-shadow:inset 0 1px 0 var(--line)}
+.miss p{margin:12px 0 4px;font-weight:900;font-size:15px}
+.miss div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;font-size:16px;font-weight:700;box-shadow:inset 0 1px 0 var(--line)}
 .miss span:last-child{font-weight:900;color:var(--acc);text-align:right}
 .done .btn+.btn{margin-top:10px}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 </style>
-<section class="view done" id="done" aria-live="polite">
-  <div class="ringwrap"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--track)" stroke-width="8"/><circle id="ringArc" cx="50" cy="50" r="44" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5" style="transition:stroke-dashoffset 1s var(--ease)"/></svg><div class="num"><b id="score">0</b><small id="scoreOf"></small></div></div>
+<section class="view done" id="done">
+  <svg class="trophy" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="oklch(.88 .15 90)"/><stop offset="1" stop-color="oklch(.72 .17 65)"/></linearGradient></defs><ellipse cx="60" cy="108" rx="30" ry="5" fill="oklch(0 0 0/.08)"/><path d="M40 22h40v22a20 20 0 0 1-40 0z" fill="url(#tg)"/><path d="M40 28H28a10 10 0 0 0 12 14M80 28h12a10 10 0 0 1-12 14" fill="none" stroke="oklch(.76 .16 72)" stroke-width="6" stroke-linecap="round"/><rect x="55" y="62" width="10" height="20" fill="oklch(.74 .16 68)"/><rect x="42" y="82" width="36" height="12" rx="4" fill="oklch(.62 .19 30)"/><rect x="38" y="92" width="44" height="10" rx="4" fill="oklch(.55 .18 28)"/><path d="M50 26v14" stroke="oklch(1 0 0/.55)" stroke-width="5" stroke-linecap="round"/><path class="sp" d="M98 18l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="oklch(.8 .15 85)"/><path class="sp" d="M18 50l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="oklch(.7 .18 38)"/><path class="sp" d="M100 62l1.6 3.6 3.6 1.6-3.6 1.6-1.6 3.6-1.6-3.6-3.6-1.6 3.6-1.6z" fill="oklch(.65 .15 245)"/></svg>
   <h2 id="doneT"></h2>
   <p class="sub" id="doneS"></p>
+  <div class="tiles" id="tiles"></div>
   <div class="miss" id="miss"></div>
-  <button class="btn pri" id="again" type="button">Practice again</button>
-  <button class="btn sec" id="home2" type="button">Back to topics</button>
+  <button class="btn pri" id="cont2" type="button"></button>
+  <button class="btn sec" id="again" type="button"></button>
 </section>
 
+<style>
+.streakv{align-items:center;justify-content:center;text-align:center}
+.flame{width:150px;height:150px;animation:bounceIn .7s var(--ease)}
+.flame path{transform-origin:50% 90%;animation:flick 1.6s ease-in-out infinite}
+@keyframes flick{50%{transform:scaleY(1.05) scaleX(.97)}}
+.bign{font-weight:900;font-size:96px;line-height:1;color:var(--acc);letter-spacing:-.04em;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.bigl{font-weight:900;font-size:26px;color:var(--acc);margin:0 0 22px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:100%;margin-bottom:14px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:13px;color:var(--mute)}
+.week i{width:34px;height:34px;border-radius:50%;background:var(--track);display:grid;place-items:center;color:#fff}
+.week i.y{background:var(--acc)}
+.week i.t{animation:pop .5s var(--ease) .3s both}
+.week svg{width:18px;height:18px}
+.streakv p.s{color:var(--mute);font-weight:700;margin:0 0 22px;text-wrap:balance}
+</style>
+<section class="view streakv" id="streakV">
+  <svg class="flame" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="26" ry="5" fill="oklch(0 0 0/.08)"/><path d="M60 8c6 20-10 28-10 42 0 8 6 14 14 14 9 0 15-8 13-20 12 9 19 23 19 35a36 36 0 1 1-72 0c0-28 24-44 36-71z" fill="oklch(.7 .19 45)"/><path d="M60 52c3 10-6 15-6 23 0 5 4 9 9 9 6 0 9-5 8-12 6 5 9 12 9 18a20 20 0 1 1-40 0c0-16 13-26 20-38z" fill="oklch(.86 .15 85)"/></svg>
+  <p class="bign" id="bigN">1</p>
+  <p class="bigl" id="bigL"></p>
+  <div class="week" id="week"></div>
+  <p class="s" id="streakS"></p>
+  <button class="btn pri" id="streakGo" type="button"></button>
+</section>
+<canvas id="fx" aria-hidden="true"></canvas>
 </div>
 
 <script>
@@ -413,32 +480,34 @@ const ICONS={
 'Verbos que cambian':['235','<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>'],
 'Gustar':['355','<path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/>']};
 const DECKS=Object.entries(RAW).map(([name,txt])=>({name,w:txt.split('\n').map(l=>{const[en,es,h]=l.split('|');return{en,es,h:h||''}})}));
-DECKS.unshift({name:'Todo',w:DECKS.flatMap(d=>d.w)});
-const ROUND=10,LANG='es-MX';
-const T={
-en:{quick:'Quick mix',quickSub:'10 words from every topic',start:'Start',direction:'Practice direction',topics:'Topics',note:'Every word is from the class sheets. To speak your answers on iPhone, use Safari with Siri & Dictation turned on. You can always type instead.',words:'words',best:'Best',dirs:['EN → ES','ES → EN','Mixed'],
- ask:'How do you say this in Spanish?',tap:'Tap and say it in Spanish',tap0:'Tap and say it',listening:'Listening…',type:'Type it',show:'Show answer',ph:'Type it in Spanish…',back:'Back',check:'Check',knew:'Did you know it?',no:'Not yet',yes:'Yes',
- praise:['Correct!','Great job!','Perfect!','Nailed it!'],wrong:'Not quite',answer:'Answer: ',said:'You said',cont:'Continue',hear:'Play the Spanish',quit:'Back to topics',
- perfect:'Perfect!',good:'Great job!',keep:'Keep going!',of:'of',subMiss:n=>`${n} right first time. Have another look at these:`,subAll:'Every word right first time.',againMiss:'Practice these again',again:'Practice again',home:'Back to topics',streak:n=>n+' day streak',
- err:{'not-allowed':'Microphone blocked. Allow it for this site, or type your answer.','service-not-allowed':'On iPhone, turn on Siri & Dictation in Settings and open this page in Safari. Or type your answer.','no-speech':'I didn’t hear anything. Tap and try again.','audio-capture':'No microphone found. Type your answer instead.','network':'Speaking needs an internet connection. Type your answer instead.'},errX:'Speaking didn’t work. Tap to try again, or type it.',noCatch:'I didn’t catch that. Tap and try again.',noStart:'The microphone couldn’t start. Type your answer instead.'},
-es:{quick:'Mezcla rápida',quickSub:'10 palabras de todos los temas',start:'Empezar',direction:'Dirección',topics:'Temas',note:'Todas las palabras son de las hojas de clase. Para responder hablando en iPhone, usa Safari con Siri y Dictado activados. También puedes escribir.',words:'palabras',best:'Mejor',dirs:['EN → ES','ES → EN','Mezcla'],
- ask:'¿Qué significa en inglés?',tap:'Toca y dilo en inglés',tap0:'Toca y dilo',listening:'Escuchando…',type:'Escribir',show:'Ver respuesta',ph:'Escríbelo en inglés…',back:'Atrás',check:'Comprobar',knew:'¿Lo sabías?',no:'Todavía no',yes:'Sí',
- praise:['¡Correcto!','¡Muy bien!','¡Perfecto!','¡Eso es!'],wrong:'Casi…',answer:'Respuesta: ',said:'Dijiste',cont:'Continuar',hear:'Escuchar en español',quit:'Volver a los temas',
- perfect:'¡Perfecto!',good:'¡Muy bien!',keep:'¡Sigue así!',of:'de',subMiss:n=>`${n} correctas a la primera. Repasa estas:`,subAll:'¡Todas correctas a la primera!',againMiss:'Practicar estas otra vez',again:'Practicar otra vez',home:'Volver a los temas',streak:n=>n+' días seguidos',
- err:{'not-allowed':'Micrófono bloqueado. Permítelo para esta página o escribe tu respuesta.','service-not-allowed':'En iPhone, activa Siri y Dictado en Ajustes y abre esta página en Safari. O escribe tu respuesta.','no-speech':'No te oí. Toca e inténtalo otra vez.','audio-capture':'No hay micrófono. Escribe tu respuesta.','network':'Para hablar necesitas internet. Escribe tu respuesta.'},errX:'No funcionó. Toca para intentarlo otra vez o escríbelo.',noCatch:'No te entendí. Toca e inténtalo otra vez.',noStart:'El micrófono no pudo empezar. Escribe tu respuesta.'}};
-let ui='en';
-const NAME_EN={'Todo':'Everything','General':'General','Verbos':'Verbs','Deportes':'Sports','Uniforme y colores':'Uniform and colors','Fútbol, béisbol, básquet':'Soccer, baseball, basketball','Tenis, natación, Olímpicos':'Tennis, swimming, Olympics','Verbos que cambian':'Stem-changing verbs','Gustar':'Likes and dislikes'};
-const nm=n=>ui==='en'?(NAME_EN[n]||n):n;
-const homeLang=()=>dir==='en'?'es':'en';
-const cardLang=()=>cur&&cur.d==='en'?'es':'en';
-const tr=k=>T[ui][k];
-function setUI(l){ui=l;document.documentElement.lang=l;for(const el of document.querySelectorAll('[data-t]'))el.textContent=T[l][el.dataset.t]}
+const ALL=[];const seenK=new Set();for(const d of DECKS)for(const w of d.w){const k=w.en+'|'+w.es;if(!seenK.has(k)){seenK.add(k);ALL.push(w)}}
+DECKS.unshift({name:'Todo',w:ALL});
+const ROUND=10,LANG='es-MX',GOAL=50;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const DIRS=['es','en','mix'];
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('csd-'+k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('csd-'+k,JSON.stringify(v))}catch(e){}}};
-let dir=store.get('dir','es'),deck=DECKS[0],queue=[],pos=0,missed=[],firstRight=0,cur=null,done=false,rec=null,recTimer=0;
+const T={
+en:{goal:'Daily goal',goalLeft:n=>`${n} more XP to hit today’s goal`,goalDone:'Goal reached. Nice work!',quick:'Quick mix',quickSub:'10 words from every topic',start:'Start',review:'Review mistakes',reviewSub:'Words you got wrong come back here',reviewNone:'No mistakes right now',direction:'Practice direction',topics:'Topics',note:'Every word is from the class sheets. To speak your answers on iPhone, use Safari with Siri & Dictation turned on. You can always type instead.',mastered:'mastered',dirs:['EN → ES','ES → EN'],snd:['Sound on','Sound off'],
+ ask:'How do you say this in Spanish?',tap:'Tap and say it in Spanish',tap0:'Tap and say it',listening:'Listening…',type:'Type it',show:'Show answer',ph:'Type it in Spanish…',back:'Back',check:'Check',knew:'Did you know it?',no:'Not yet',yes:'Yes',
+ praise:['Correct!','Great job!','Perfect!','Nailed it!'],wrong:'Not quite',answer:'Answer: ',said:'You said',cont:'Continue',hear:'Play the Spanish',quit:'Back to topics',inrow:n=>n+' in a row',
+ done:['Lesson complete!','Go ahead, brag!','Nice effort!'],doneSub:['You’re getting the hang of this.','No mistakes. You’re really good at this.','Every round makes the next one easier.'],xp:'TOTAL XP',acc:['GOOD','GREAT','AMAZING'],time:['STEADY','QUICK','BLAZING'],toReview:'Saved to Review mistakes:',again:'Practice again',home:'Continue',
+ streak:'day streak',streakS:n=>n===1?'You started a streak. Come back tomorrow to keep it going.':'Practice every day to keep it growing.',committed:'I’m committed',days:['M','T','W','T','F','S','S'],
+ err:{'not-allowed':'Microphone blocked. Allow it for this site, or type your answer.','service-not-allowed':'On iPhone, turn on Siri & Dictation in Settings and open this page in Safari. Or type your answer.','no-speech':'I didn’t hear anything. Tap and try again.','audio-capture':'No microphone found. Type your answer instead.','network':'Speaking needs an internet connection. Type your answer instead.'},errX:'Speaking didn’t work. Tap to try again, or type it.',noCatch:'I didn’t catch that. Tap and try again.',noStart:'The microphone couldn’t start. Type your answer instead.'},
+es:{goal:'Meta diaria',goalLeft:n=>`Te faltan ${n} XP para la meta de hoy`,goalDone:'¡Meta cumplida! Buen trabajo.',quick:'Mezcla rápida',quickSub:'10 palabras de todos los temas',start:'Empezar',review:'Repasar errores',reviewSub:'Aquí vuelven las palabras que fallaste',reviewNone:'No tienes errores ahora',direction:'Dirección',topics:'Temas',note:'Todas las palabras son de las hojas de clase. Para responder hablando en iPhone, usa Safari con Siri y Dictado activados. También puedes escribir.',mastered:'dominadas',dirs:['EN → ES','ES → EN'],snd:['Sonido activado','Sonido desactivado'],
+ ask:'¿Qué significa en inglés?',tap:'Toca y dilo en inglés',tap0:'Toca y dilo',listening:'Escuchando…',type:'Escribir',show:'Ver respuesta',ph:'Escríbelo en inglés…',back:'Atrás',check:'Comprobar',knew:'¿Lo sabías?',no:'Todavía no',yes:'Sí',
+ praise:['¡Correcto!','¡Muy bien!','¡Perfecto!','¡Eso es!'],wrong:'Casi…',answer:'Respuesta: ',said:'Dijiste',cont:'Continuar',hear:'Escuchar en español',quit:'Volver a los temas',inrow:n=>n+' seguidas',
+ done:['¡Lección completada!','¡Presume un poco!','¡Buen esfuerzo!'],doneSub:['Ya le estás agarrando el truco.','Sin errores. Eres muy bueno en esto.','Cada ronda hace la siguiente más fácil.'],xp:'XP TOTAL',acc:['BIEN','GENIAL','INCREÍBLE'],time:['CONSTANTE','RÁPIDO','VELOZ'],toReview:'Guardadas en Repasar errores:',again:'Practicar otra vez',home:'Continuar',
+ streak:'días seguidos',streakS:n=>n===1?'Empezaste una racha. Vuelve mañana para seguirla.':'Practica cada día para que siga creciendo.',committed:'¡Me comprometo!',days:['L','M','X','J','V','S','D'],
+ err:{'not-allowed':'Micrófono bloqueado. Permítelo para esta página o escribe tu respuesta.','service-not-allowed':'En iPhone, activa Siri y Dictado en Ajustes y abre esta página en Safari. O escribe tu respuesta.','no-speech':'No te oí. Toca e inténtalo otra vez.','audio-capture':'No hay micrófono. Escribe tu respuesta.','network':'Para hablar necesitas internet. Escribe tu respuesta.'},errX:'No funcionó. Toca para intentarlo otra vez o escríbelo.',noCatch:'No te entendí. Toca e inténtalo otra vez.',noStart:'El micrófono no pudo empezar. Escribe tu respuesta.'}};
+const NAME_EN={'Todo':'Everything','General':'General','Verbos':'Verbs','Deportes':'Sports','Uniforme y colores':'Uniform and colors','Fútbol, béisbol, básquet':'Soccer, baseball, basketball','Tenis, natación, Olímpicos':'Tennis, swimming, Olympics','Verbos que cambian':'Stem-changing verbs','Gustar':'Likes and dislikes'};
+let dir=store.get('dir','es');if(dir!=='es'&&dir!=='en')dir='es';
+let ui='en',deck=DECKS[0],queue=[],pos=0,missed=[],firstRight=0,cur=null,done=false,rec=null,recTimer=0,combo=0,bestCombo=0,roundXP=0,t0=0,isReview=false,streakUp=false;
+const homeLang=()=>dir==='en'?'es':'en';
+const cardLang=()=>cur&&cur.d==='en'?'es':'en';
+const tr=k=>T[ui][k];
+const nm=n=>ui==='en'?(NAME_EN[n]||n):n;
+function setUI(l){ui=l;document.documentElement.lang=l;for(const el of document.querySelectorAll('[data-t]'))el.textContent=T[l][el.dataset.t]}
 
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿?¡!.,;:"]/g,' ').replace(/\s+/g,' ').trim()}
 function variants(es){const out=new Set();for(let p of es.split(',')){p=p.replace(/el\/la /g,'').trim();const forms=/o\(a\)/.test(p)?[p.replace(/o\(a\)/,'o'),p.replace(/o\(a\)/,'a')]:/\(a\)/.test(p)?[p.replace('(a)',''),p.replace('(a)','a')]:[p];for(const f of forms){const n=norm(f);out.add(n);out.add(n.replace(/^(el|la|los|las|un|una) /,''))}}return[...out]}
@@ -448,38 +517,67 @@ function matches(heard,c){const t=norm(heard),tc=t.replace(/^(el|la|los|las|un|u
 function sayText(es){return es.split(',').map(p=>{p=p.trim();const m=p.match(/^el\/la (.+)$/);if(!m)return p;const w=m[1];if(/o\(a\)$/.test(w))return'el '+w.replace('o(a)','o')+', la '+w.replace('o(a)','a');if(/\(a\)$/.test(w))return'el '+w.replace('(a)','')+', la '+w.replace('(a)','a');return'el '+w+', la '+w}).join(', ')}
 function slug(es){return es.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function keyOf(w){return w.en+'|'+w.es}
 
-/* audio: one element, unlocked on the first tap so iPhone allows later playback */
+/* progress store: per word box (0-4), wrong count; days practised; xp */
+let P=store.get('p',{words:{},days:[],xp:0,xpDay:{d:'',n:0}});
+const save=()=>store.set('p',P);
+const wstat=w=>P.words[keyOf(w)]||{b:0,w:0};
+const mastered=w=>wstat(w).b>=3;
+function mistakes(){return ALL.filter(w=>{const s=P.words[keyOf(w)];return s&&s.w>0&&s.b<2})}
+function xpToday(){return P.xpDay.d===dayKey()?P.xpDay.n:0}
+function addXP(n){P.xp+=n;if(P.xpDay.d!==dayKey())P.xpDay={d:dayKey(),n:0};P.xpDay.n+=n;save()}
+function streakCount(){const set=new Set(P.days);let n=0;const d=new Date();if(!set.has(dayKey(d)))d.setDate(d.getDate()-1);while(set.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function markDay(){const k=dayKey();if(P.days.includes(k))return false;P.days.push(k);P.days=P.days.slice(-60);save();return true}
+
+/* sound: synthesised with Web Audio, unlocked on first tap */
+let AC=null,soundOn=store.get('sound',true);
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,start,dur,type,vol,f2){const a=ac();if(!a||!soundOn)return;const t=a.currentTime+start,o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.18,t+.015);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={
+ ok(){tone(784,0,.14,'triangle',.16);tone(1175,.09,.22,'triangle',.16)},
+ combo(){tone(880,0,.12,'triangle',.14);tone(1109,.08,.12,'triangle',.14);tone(1319,.16,.24,'triangle',.15)},
+ bad(){tone(240,0,.22,'sawtooth',.06,170);tone(180,.04,.25,'sine',.12,140)},
+ tap(){tone(1400,0,.04,'sine',.05)},
+ done(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.28,'triangle',.15));tone(1568,.48,.5,'sine',.08)},
+ streak(){tone(392,0,.5,'sine',.1,784);tone(1047,.35,.4,'triangle',.12)}};
+
+/* audio clips for the Spanish words */
 const player=new Audio();player.preload='auto';player.setAttribute('playsinline','');
 let unlocked=false;
-function unlock(){if(unlocked)return;unlocked=true;try{player.muted=true;player.src='audio/'+slug(cur?cur.es:'el deporte')+'.mp3';const p=player.play();if(p&&p.then)p.then(()=>{player.pause();player.muted=false}).catch(()=>{player.muted=false})}catch(e){player.muted=false}}
+function unlock(){ac();if(unlocked)return;unlocked=true;try{player.muted=true;player.src='audio/'+slug(cur?cur.es:'el deporte')+'.mp3';const p=player.play();if(p&&p.then)p.then(()=>{player.pause();player.muted=false}).catch(()=>{player.muted=false})}catch(e){player.muted=false}}
 function robot(){try{const u=new SpeechSynthesisUtterance(sayText(cur.es));u.lang=LANG;u.rate=.9;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('es'));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function speak(quiet){
+function speak(quiet,delay){
   if(rec)return;
-  player.muted=false;player.onerror=()=>{if(!quiet)robot()};
-  player.src='audio/'+slug(cur.es)+'.mp3';
-  const s=$('spk');s.classList.remove('playing');void s.offsetWidth;s.classList.add('playing');
-  const p=player.play();if(p&&p.catch)p.catch(()=>{if(!quiet)robot()});
+  const go=()=>{player.muted=false;player.onerror=()=>{if(!quiet)robot()};player.src='audio/'+slug(cur.es)+'.mp3';const p=player.play();if(p&&p.catch)p.catch(()=>{if(!quiet)robot()})};
+  if(delay)setTimeout(go,delay);else go();
 }
 
 /* home */
-function streak(){const s=store.get('streak',{n:0,last:''});const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();return(s.last===today()||s.last===yd)?s.n:0}
+const SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
+const SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 10l4 4M21 10l-4 4"/></svg>';
 function renderHome(){
   setUI(homeLang());
-  const i=DIRS.indexOf(dir);
-  $('dirs').innerHTML='<i id="segPill"></i>'+DIRS.map((k,n)=>`<button type="button" data-d="${k}" aria-pressed="${k===dir}">${tr('dirs')[n]}</button>`).join('');
-  $('segPill').style.transform=`translateX(${i*100}%)`;
-  $('topics').innerHTML=DECKS.map((d,n)=>{const ic=ICONS[d.name]||['38',''];const best=store.get('best-'+d.name+'-'+dir,null);return`<button class="topic" type="button" data-i="${n}"><span class="tile" style="--h:${ic[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[1]}</svg></span><span class="tx"><b>${esc(nm(d.name))}</b><small>${d.w.length} ${tr('words')}${best?` · ${tr('best')} <em>${best}/10</em>`:''}</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}).join('');
-  const n=streak();$('streakN').textContent=n;$('streak').style.visibility=n?'visible':'hidden';$('streak').setAttribute('aria-label',tr('streak')(n));
+  $('dirs').innerHTML='<i id="segPill"></i>'+['es','en'].map((k,n)=>`<button type="button" data-d="${k}" aria-pressed="${k===dir}">${tr('dirs')[n]}</button>`).join('');
+  $('segPill').style.transform=`translateX(${dir==='en'?100:0}%)`;
+  $('topics').innerHTML=DECKS.map((d,n)=>{const ic=ICONS[d.name]||['38',''];const m=d.w.filter(mastered).length;return`<button class="topic" type="button" data-i="${n}"><span class="tile" style="--h:${ic[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[1]}</svg></span><span class="tx"><b>${esc(nm(d.name))}</b><span class="tbar"><i style="width:${m/d.w.length*100}%"></i></span><small>${m}/${d.w.length} ${tr('mastered')}</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}).join('');
+  const s=streakCount();$('streakN').textContent=s;$('streakChip').setAttribute('aria-label',s+' '+tr('streak'));
+  $('xpN').textContent=P.xp;$('xpChip').setAttribute('aria-label',P.xp+' XP');
+  const x=xpToday();$('goalN').textContent=Math.min(x,GOAL)+'/'+GOAL+' XP';$('goalS').textContent=x>=GOAL?tr('goalDone'):tr('goalLeft')(GOAL-x);
+  requestAnimationFrame(()=>{$('goalBar').style.width=Math.min(100,x/GOAL*100)+'%'});
+  const mk=mistakes().length;$('reviewN').textContent=mk;$('reviewBtn').style.display=mk?'flex':'none';
+  $('snd').innerHTML=soundOn?SND_ON:SND_OFF;$('snd').setAttribute('aria-label',tr('snd')[soundOn?0:1]);
 }
 function view(id){for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id===id);window.scrollTo(0,0)}
 
 /* practice */
-function start(list){
-  stopRec();hideSheet();
-  queue=shuffle([...(list||deck.w)]).slice(0,ROUND).map(w=>({...w,again:false,d:dir==='mix'?(Math.random()<.5?'es':'en'):dir}));
-  pos=0;missed=[];firstRight=0;view('play');show();
+function start(list,review){
+  stopRec();hideSheet();isReview=!!review;
+  const src=list||deck.w;
+  queue=shuffle([...src]).slice(0,ROUND).map(w=>({...w,again:false,d:dir}));
+  pos=0;missed=[];firstRight=0;combo=0;bestCombo=0;roundXP=0;t0=Date.now();
+  view('play');show();
 }
 function mode(m){
   $('speakBox').style.display=m==='idle'&&SR?'flex':'none';
@@ -487,39 +585,60 @@ function mode(m){
   $('typer').classList.toggle('on',m==='type');
   $('selfq').classList.toggle('on',m==='self');
 }
-function segs(){$('segs').innerHTML=queue.map((q,i)=>`<i class="${i<pos?(q.res===false?'m':'d'):''}"></i>`).join('')}
+function progress(){
+  $('count').textContent=Math.min(pos+1,queue.length)+'/'+queue.length;
+  $('pfill').style.width=(pos/queue.length*100)+'%';
+  $('combo').classList.toggle('on',combo>=2);$('comboT').textContent=tr('inrow')(combo);
+  $('pbar').classList.toggle('hot',combo>=3);
+}
 function show(){
   cur=queue[pos];done=false;
-  const toEs=cur.d==='es';
   setUI(cardLang());
+  const toEs=cur.d==='es';
   $('ask').textContent=tr('ask');
   $('word').textContent=toEs?cur.en:cur.es;
-  $('hint').textContent=cur.h?`(${cur.h})`:(cur.again?'One more try':'');
+  $('hint').textContent=cur.h?`(${cur.h})`:'';
   $('answer').textContent=toEs?cur.es:cur.en;
   $('flip').classList.remove('on');
   $('spk').classList.toggle('on',!toEs);
   $('micl').textContent=tr('tap');
-  $('typeIn').value='';$('typeIn').lang=toEs?'es':'en';$('typeIn').placeholder=tr('ph');
+  $('typeIn').value='';$('typeIn').lang=toEs?'es':'en';$('typeIn').placeholder=tr('ph');$('typeIn').setAttribute('aria-label',tr('ph'));
   $('typeL').textContent=tr('type');$('showL').textContent=tr('show');$('typeOk').textContent=tr('check');
   $('selfQ').textContent=tr('knew');$('selfNo').textContent=tr('no');$('selfYes').textContent=tr('yes');$('go').textContent=tr('cont');
-  $('spk').setAttribute('aria-label',tr('hear'));$('quit').setAttribute('aria-label',tr('quit'));
+  $('spk').setAttribute('aria-label',tr('hear'));$('quit').setAttribute('aria-label',tr('quit'));$('mic').setAttribute('aria-label',tr('tap'));
   $('typeCancel').textContent=SR?tr('back'):tr('show');
-  mode(SR?'idle':'type');
-  $('count').textContent=Math.min(pos+1,queue.length)+'/'+queue.length;
-  segs();
-  const c=$('card');c.classList.remove('in','shake');void c.offsetWidth;c.classList.add('in');
+  mode(SR?'idle':'type');progress();
+  const c=$('card');c.classList.remove('in','shake','win');void c.offsetWidth;c.classList.add('in');
 }
-function reveal(){$('flip').classList.add('on');$('spk').classList.add('on');speak(true)}
-function grade(right){
-  if(done)return;done=true;cur.res=right;
-  if(right){if(!cur.again)firstRight++}
-  else{if(!missed.includes(cur))missed.push(cur);if(!cur.again)queue.push({...cur,again:true,res:undefined})}
+function reveal(){$('flip').classList.add('on');$('spk').classList.add('on')}
+function flyXP(n){const el=document.createElement('div');el.className='xpfly';el.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>+'+n+' XP';$('stage').appendChild(el);setTimeout(()=>el.remove(),1200)}
+function grade(right,self){
+  if(done)return 0;done=true;
+  const k=keyOf(cur),s=P.words[k]||{b:0,w:0};
+  let xp=0;
+  if(right){
+    s.b=Math.min(4,s.b+1);combo++;bestCombo=Math.max(bestCombo,combo);
+    if(!cur.again)firstRight++;
+    xp=self?5:10;if(combo>=3)xp+=5;
+  }else{
+    s.b=0;s.w++;combo=0;
+    if(!missed.includes(cur))missed.push(cur);
+    if(!cur.again)queue.push({...cur,again:true});
+  }
+  P.words[k]=s;save();
+  if(xp){roundXP+=xp;addXP(xp)}
+  return xp;
 }
 const ICO_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg>';
 const ICO_BAD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9 9l6 6M15 9l-6 6"/></svg>';
+function feedback(right,xp){
+  const c=$('card');c.classList.remove('in','shake','win');void c.offsetWidth;
+  if(right){c.classList.add('win');(combo>=3?sfx.combo:sfx.ok)();if(xp)flyXP(xp);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+  else{c.classList.add('shake');sfx.bad();try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
+  progress();
+}
 function verdict(right,said){
-  reveal();grade(right);mode('none');
-  if(!right){const c=$('card');c.classList.remove('in','shake');void c.offsetWidth;c.classList.add('shake')}
+  reveal();const xp=grade(right,false);mode('none');feedback(right,xp);speak(true,350);
   const s=$('sheet');s.className='sheet on '+(right?'ok':'bad');
   $('vt').innerHTML=(right?ICO_OK:ICO_BAD)+(right?tr('praise')[Math.floor(Math.random()*4)]:tr('wrong'));
   $('vs').textContent=(right?'':tr('answer'))+(cur.d==='es'?cur.es:cur.en);
@@ -528,24 +647,48 @@ function verdict(right,said){
 }
 function hideSheet(){$('sheet').className='sheet'}
 function next(){hideSheet();pos++;if(pos<queue.length){show();return}finish()}
+
+/* lesson complete */
 function finish(){
   stopRec();
   const total=queue.filter(q=>!q.again).length;
-  const key='best-'+deck.name+'-'+dir;if(firstRight>store.get(key,-1))store.set(key,firstRight);
-  const s=store.get('streak',{n:0,last:''});if(s.last!==today()){store.set('streak',{n:streak()+1,last:today()})}
+  const bonus=10+(firstRight===total?10:0);roundXP+=bonus;addXP(bonus);
+  streakUp=markDay();
   setUI(homeLang());
-  $('scoreOf').textContent=tr('of')+' '+total;
-  $('doneT').textContent=firstRight===total?tr('perfect'):firstRight>=total*.7?tr('good'):tr('keep');
-  $('doneS').textContent=missed.length?tr('subMiss')(firstRight):tr('subAll');
+  const acc=Math.round(firstRight/Math.max(total,1)*100);
+  const secs=Math.round((Date.now()-t0)/1000);
+  const tier=firstRight===total?1:acc>=60?0:2;
+  $('doneT').textContent=tr('done')[tier];$('doneS').textContent=tr('doneSub')[tier];
+  const BOLT='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>';
+  const TARGET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>';
+  const CLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg>';
+  const accL=tr('acc')[acc===100?2:acc>=80?1:0],timeL=tr('time')[secs<70?2:secs<130?1:0];
+  const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  $('tiles').innerHTML=`<div class="st" style="--c:var(--xp)"><b>${tr('xp')}</b><span>${BOLT}<em style="font-style:normal" id="xpCount">0</em></span></div><div class="st" style="--c:var(--ok)"><b>${accL}</b><span>${TARGET}${acc}%</span></div><div class="st" style="--c:var(--blue)"><b>${timeL}</b><span>${CLOCK}${fmt(secs)}</span></div>`;
   $('miss').style.display=missed.length?'':'none';
-  $('miss').innerHTML=missed.map(m=>ui==='es'?`<div><span>${esc(m.es)}</span><span>${esc(m.en)}</span></div>`:`<div><span>${esc(m.en)}</span><span>${esc(m.es)}</span></div>`).join('');
-  $('again').textContent=missed.length?tr('againMiss'):tr('again');$('home2').textContent=tr('home');
-  view('done');
-  const arc=$('ringArc');arc.style.strokeDashoffset=276.5;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{arc.style.strokeDashoffset=276.5*(1-firstRight/Math.max(total,1))}));
-  const t0=performance.now(),el=$('score');
-  const tick=t=>{const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(firstRight*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tick)};
-  requestAnimationFrame(tick);
+  $('miss').innerHTML=missed.length?`<p>${tr('toReview')}</p>`+missed.map(m=>ui==='es'?`<div><span>${esc(m.es)}</span><span>${esc(m.en)}</span></div>`:`<div><span>${esc(m.en)}</span><span>${esc(m.es)}</span></div>`).join(''):'';
+  $('cont2').textContent=tr('home');$('again').textContent=tr('again');
+  view('done');sfx.done();confetti(firstRight===total?160:90);
+  const el=$('xpCount'),s0=performance.now();const tick=t=>{const k=Math.min(1,(t-s0)/900);el.textContent=Math.round(roundXP*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tick)};setTimeout(()=>requestAnimationFrame(tick),250);
+}
+function showStreak(){
+  setUI(homeLang());
+  const n=streakCount();$('bigN').textContent=n;$('bigL').textContent=tr('streak');$('streakS').textContent=tr('streakS')(n);$('streakGo').textContent=tr('committed');
+  const set=new Set(P.days),d=new Date(),dow=(d.getDay()+6)%7,mon=new Date(d);mon.setDate(d.getDate()-dow);
+  const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg>';
+  $('week').innerHTML=tr('days').map((l,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);const has=set.has(dayKey(x));return`<div>${l}<i class="${has?'y':''} ${i===dow?'t':''}">${has?CHECK:''}</i></div>`}).join('');
+  view('streakV');sfx.streak();
+}
+
+/* confetti: one canvas burst, skipped when reduced motion is on */
+function confetti(n){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=$('fx'),x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.scale(dpr,dpr);
+  const cols=['#ff6a3d','#ffc23d','#3ec97a','#4aa3ff','#b56cff','#ff5c8a'];
+  const ps=Array.from({length:n},()=>({x:innerWidth/2+(Math.random()-.5)*80,y:innerHeight*.32,vx:(Math.random()-.5)*11,vy:-Math.random()*13-4,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,w:6+Math.random()*6,h:8+Math.random()*8,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const s0=performance.now();
+  const step=t=>{const e=t-s0;x.clearRect(0,0,innerWidth,innerHeight);for(const p of ps){p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-e/2600);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}if(e<2600)requestAnimationFrame(step);else x.clearRect(0,0,innerWidth,innerHeight)};
+  requestAnimationFrame(step);
 }
 
 /* speaking: interim results so iPhone Safari works, with a safety stop */
@@ -564,31 +707,31 @@ function listen(){
     $('micl').textContent='“'+last+'”';
     if(e.results[e.results.length-1].isFinal)end(last);
   };
-  r.onerror=e=>{
-    finished=true;stopRec();
-    $('micl').textContent=tr('err')[e.error]||tr('errX');
-  };
+  r.onerror=e=>{finished=true;stopRec();$('micl').textContent=tr('err')[e.error]||tr('errX')};
   r.onend=()=>{if(finished)return;if(last)end(last);else{finished=true;stopRec();$('micl').textContent=tr('noCatch')}};
   recTimer=setTimeout(()=>{if(rec===r){try{r.stop()}catch(e){}}},7000);
   try{r.start()}catch(e){finished=true;stopRec();$('micl').textContent=tr('noStart')}
 }
 
 /* events */
-$('dirs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dir=b.dataset.d;store.set('dir',dir);renderHome()});
-$('topics').addEventListener('click',e=>{const b=e.target.closest('.topic');if(!b)return;deck=DECKS[+b.dataset.i];start()});
-$('quick').addEventListener('click',()=>{deck=DECKS[0];start()});
+$('dirs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;unlock();sfx.tap();dir=b.dataset.d;store.set('dir',dir);renderHome()});
+$('topics').addEventListener('click',e=>{const b=e.target.closest('.topic');if(!b)return;unlock();deck=DECKS[+b.dataset.i];start()});
+$('quick').addEventListener('click',()=>{unlock();deck=DECKS[0];start()});
+$('reviewBtn').addEventListener('click',()=>{unlock();deck=DECKS[0];start(mistakes(),true)});
+$('snd').addEventListener('click',()=>{soundOn=!soundOn;store.set('sound',soundOn);unlock();sfx.tap();renderHome()});
 $('mic').addEventListener('click',()=>{unlock();listen()});
-$('showBtn').addEventListener('click',()=>{unlock();stopRec();reveal();mode('self')});
+$('showBtn').addEventListener('click',()=>{unlock();stopRec();reveal();speak(true);mode('self')});
 $('typeBtn').addEventListener('click',()=>{unlock();stopRec();mode('type');$('typeIn').focus()});
-$('typeCancel').addEventListener('click',()=>{if(SR)mode('idle');else{reveal();mode('self')}});
+$('typeCancel').addEventListener('click',()=>{if(SR)mode('idle');else{reveal();speak(true);mode('self')}});
 $('typer').addEventListener('submit',e=>{e.preventDefault();unlock();const v=$('typeIn').value.trim();if(!v){$('typeIn').focus();return}$('typeIn').blur();verdict(matches(v,cur),v)});
-$('selfYes').addEventListener('click',()=>{grade(true);next()});
-$('selfNo').addEventListener('click',()=>{grade(false);next()});
+$('selfYes').addEventListener('click',()=>{if(done)return;const xp=grade(true,true);feedback(true,xp);setTimeout(next,450)});
+$('selfNo').addEventListener('click',()=>{if(done)return;grade(false,true);feedback(false,0);setTimeout(next,450)});
 $('go').addEventListener('click',next);
 $('spk').addEventListener('click',()=>{unlock();speak(false)});
 $('quit').addEventListener('click',()=>{stopRec();hideSheet();renderHome();view('home')});
-$('again').addEventListener('click',()=>start(missed.length?missed.map(({again,d,res,...w})=>w):null));
-$('home2').addEventListener('click',()=>{renderHome();view('home')});
+$('cont2').addEventListener('click',()=>{if(streakUp){streakUp=false;showStreak()}else{renderHome();view('home')}});
+$('again').addEventListener('click',()=>{const m=missed.map(({again,d,...w})=>w);start(m.length?m:null,isReview)});
+$('streakGo').addEventListener('click',()=>{renderHome();view('home')});
 
 renderHome();
 }
