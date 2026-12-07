@@ -7,6 +7,10 @@
 <meta name="theme-color" content="#16161b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cómo se dice">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>¿Cómo se dice?</title>
 <script>try{var th=JSON.parse(localStorage.getItem("csd-theme"));if(th==="light"||th==="dark")document.documentElement.dataset.theme=th}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -80,6 +84,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .review b{flex:1;font-weight:900;color:var(--bad)}
 .review .badge{min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:var(--card);color:var(--bad);font-weight:900;font-size:15px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
 .lab{font-size:15px;font-weight:900;margin:28px 4px 12px}
+.testc{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:12px 14px;border-radius:20px;background:var(--card);box-shadow:var(--sh);text-align:left}
+.testc .ri{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff}
+.testc .ri svg{width:19px;height:19px}
+.testc .tx{flex:1}.testc b{display:block;font-weight:900}.testc small{color:var(--mute);font-weight:700;font-size:14px}
+.chev{flex:none;color:var(--mute);width:18px;height:18px}
+.install{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 8px 12px 16px;border-radius:20px;background:light-dark(oklch(.95 .03 245),oklch(.28 .05 245));font-weight:800;font-size:14px;line-height:1.35;color:light-dark(oklch(.38 .1 245),oklch(.86 .06 245))}
+.install[hidden]{display:none}
+.install span{flex:1;text-wrap:pretty}
+.btn.sm{min-height:38px;width:auto;padding:0 14px;font-size:14px;border-radius:12px}
+.ix{position:relative;flex:none;width:32px;height:32px;display:grid;place-items:center;color:inherit;opacity:.7}
+.ix::before{content:"";position:absolute;inset:-6px}
+.ix svg{width:16px;height:16px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:8px}
 .tt{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:138px;padding:14px;border-radius:24px;background:var(--card);box-shadow:var(--sh);text-align:left}
 .tt .ti{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:light-dark(oklch(.95 .045 var(--h)),oklch(.33 .06 var(--h)));color:light-dark(oklch(.55 .15 var(--h)),oklch(.82 .1 var(--h)))}
@@ -105,8 +121,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
   </div>
   <div class="seg" id="dirs" role="group"></div>
   <button class="review" id="reviewBtn" type="button"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><b data-t="review"></b><span class="badge" id="reviewN">0</span></button>
+  <button class="testc" id="testBtn" type="button"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 3.5h6v2.5H9zM9 13l2 2 4-4"/></svg></span><span class="tx"><b data-t="testT"></b><small data-t="testS"></small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div class="install" id="install" hidden><span id="installT"></span><button class="btn pri sm" id="installGo" type="button" hidden></button><button class="ix" id="installX" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
   <p class="lab" data-t="topics"></p>
   <div class="grid" id="topics"></div>
+</section>
+
+<style>
+.tv .top2{display:flex;align-items:center;gap:12px;height:48px}
+.tv h2{font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.02em;margin:14px 2px 6px}
+.tv .sub{color:var(--mute);font-weight:700;margin:0 2px 18px;text-wrap:pretty}
+.tv .tt small em{font-style:normal;color:var(--ok)}
+</style>
+<section class="view tv" id="testV">
+  <div class="top2"><button class="x" id="testBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  <h2 data-t="testT"></h2>
+  <p class="sub" data-t="testLong"></p>
+  <div class="grid" id="testTopics"></div>
 </section>
 
 <style>
@@ -173,9 +204,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .alt{display:flex;gap:4px;margin-top:8px}
 .txt{min-height:44px;padding:0 14px;border-radius:12px;font-weight:800;font-size:15px;color:var(--mute);display:inline-flex;align-items:center;gap:7px}
 .txt svg{width:18px;height:18px}
+.txt[hidden]{display:none}
+.combo.test{color:var(--blue)}.combo.test svg{display:none}
 @media (hover:hover) and (pointer:fine){.txt:hover{color:var(--ink);background:var(--line)}}
 .typer{display:none;width:100%;gap:10px;flex-direction:column}
 .typer.on{display:flex;animation:fade .25s var(--ease)}
+.accs{display:none;gap:5px;justify-content:center;flex-wrap:wrap}
+.accs.on{display:flex}
+.accs button{flex:1;max-width:46px;min-width:32px;height:44px;padding:0;border-radius:12px;background:var(--card);box-shadow:var(--sh);font-weight:900;font-size:18px}
 .typer input{width:100%;min-height:58px;border-radius:18px;border:0;box-shadow:var(--sh);background:var(--card);padding:0 18px;font-size:19px;font-weight:800}
 .typer input:focus{outline:none;box-shadow:0 0 0 2px var(--acc)}
 .btn{min-height:56px;border-radius:18px;font-weight:900;font-size:17px;width:100%}
@@ -196,8 +232,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     <div class="alt" id="alt">
       <button class="txt" id="typeBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg><span id="typeL"></span></button>
       <button class="txt" id="showBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="showL"></span></button>
+      <button class="txt" id="skipBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></svg><span id="skipL"></span></button>
     </div>
     <form class="typer" id="typer" autocomplete="off">
+      <div class="accs" id="accs" role="group"></div>
       <input id="typeIn" name="answer" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
       <div class="row2"><button class="btn sec" id="typeCancel" type="button"></button><button class="btn pri" id="typeOk" type="submit"></button></div>
     </form>
@@ -467,13 +505,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('csd-'+k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('csd-'+k,JSON.stringify(v))}catch(e){}}};
 const T={
-en:{theme:{auto:'Theme: automatic',light:'Theme: light',dark:'Theme: dark'},heroT:'Ready for a round?',goalOf:(x,g)=>`${x} of ${g} XP today`,goal:'Daily goal',goalLeft:n=>`${n} more XP to hit today’s goal`,goalDone:'Daily goal done!',quick:'Quick mix',quickSub:'10 words from every topic',start:'Start practice',review:'Review mistakes',reviewSub:'Words you got wrong come back here',reviewNone:'No mistakes right now',direction:'Practice direction',topics:'Topics',note:'Every word is from the class sheets. To speak your answers on iPhone, use Safari with Siri & Dictation turned on. You can always type instead.',mastered:'mastered',dirs:['EN → ES','ES → EN'],snd:['Sound on','Sound off'],
+en:{testT:'Take a test',testS:'Like the real thing. Grade at the end.',testLong:'Every word in a topic, once. No hints, no answers until the end. Then you get your grade.',testAll:'20 random words',testBest:'Best',testMode:'Test',skip:'I don’t know',gradeT:['Excellent!','Good work!','You passed!','Keep practicing'],gradeS:(c,n)=>`${c} of ${n} correct`,score:'SCORE',timeL:'TIME',correct:'CORRECT',youSaid:'You',practiseMissed:'Practice the ones you missed',retake:'Retake test',missedT:'To review:',accent:a=>`Watch the accent: ${a}`,installIOS:'Install it like an app: tap Share, then Add to Home Screen.',installBtn:'Install',installTxt:'Install the app to use it offline.',theme:{auto:'Theme: automatic',light:'Theme: light',dark:'Theme: dark'},heroT:'Ready for a round?',goalOf:(x,g)=>`${x} of ${g} XP today`,goal:'Daily goal',goalLeft:n=>`${n} more XP to hit today’s goal`,goalDone:'Daily goal done!',quick:'Quick mix',quickSub:'10 words from every topic',start:'Start practice',review:'Review mistakes',reviewSub:'Words you got wrong come back here',reviewNone:'No mistakes right now',direction:'Practice direction',topics:'Topics',note:'Every word is from the class sheets. To speak your answers on iPhone, use Safari with Siri & Dictation turned on. You can always type instead.',mastered:'mastered',dirs:['EN → ES','ES → EN'],snd:['Sound on','Sound off'],
  ask:'How do you say this in Spanish?',tap:'Tap and say it in Spanish',tap0:'Tap and say it',listening:'Listening…',type:'Type it',show:'Show answer',ph:'Type it in Spanish…',back:'Back',check:'Check',knew:'Did you know it?',no:'Not yet',yes:'Yes',
  praise:['Correct!','Great job!','Perfect!','Nailed it!'],wrong:'Not quite',answer:'Answer: ',said:'You said',cont:'Continue',hear:'Play the Spanish',quit:'Back to topics',inrow:n=>n+' in a row',
  done:['Lesson complete!','Go ahead, brag!','Nice effort!'],doneSub:['You’re getting the hang of this.','No mistakes. You’re really good at this.','Every round makes the next one easier.'],xp:'TOTAL XP',acc:['GOOD','GREAT','AMAZING'],time:['STEADY','QUICK','BLAZING'],toReview:'Saved to Review mistakes:',again:'Practice again',home:'Continue',
  streak:'day streak',streakS:n=>n===1?'You started a streak. Come back tomorrow to keep it going.':'Practice every day to keep it growing.',committed:'I’m committed',days:['M','T','W','T','F','S','S'],
  err:{'not-allowed':'Microphone blocked. Allow it for this site, or type your answer.','service-not-allowed':'On iPhone, turn on Siri & Dictation in Settings and open this page in Safari. Or type your answer.','no-speech':'I didn’t hear anything. Tap and try again.','audio-capture':'No microphone found. Type your answer instead.','network':'Speaking needs an internet connection. Type your answer instead.'},errX:'Speaking didn’t work. Tap to try again, or type it.',noCatch:'I didn’t catch that. Tap and try again.',noStart:'The microphone couldn’t start. Type your answer instead.'},
-es:{theme:{auto:'Tema: automático',light:'Tema: claro',dark:'Tema: oscuro'},heroT:'¿Jugamos una ronda?',goalOf:(x,g)=>`${x} de ${g} XP hoy`,goal:'Meta diaria',goalLeft:n=>`Te faltan ${n} XP para la meta de hoy`,goalDone:'¡Meta del día cumplida!',quick:'Mezcla rápida',quickSub:'10 palabras de todos los temas',start:'Empezar a practicar',review:'Repasar errores',reviewSub:'Aquí vuelven las palabras que fallaste',reviewNone:'No tienes errores ahora',direction:'Dirección',topics:'Temas',note:'Todas las palabras son de las hojas de clase. Para responder hablando en iPhone, usa Safari con Siri y Dictado activados. También puedes escribir.',mastered:'dominadas',dirs:['EN → ES','ES → EN'],snd:['Sonido activado','Sonido desactivado'],
+es:{testT:'Hacer un examen',testS:'Como el de verdad. Nota al final.',testLong:'Todas las palabras de un tema, una vez. Sin pistas ni respuestas hasta el final. Luego ves tu nota.',testAll:'20 palabras al azar',testBest:'Mejor',testMode:'Examen',skip:'No lo sé',gradeT:['¡Excelente!','¡Buen trabajo!','¡Aprobado!','Sigue practicando'],gradeS:(c,n)=>`${c} de ${n} correctas`,score:'NOTA',timeL:'TIEMPO',correct:'CORRECTAS',youSaid:'Tú',practiseMissed:'Practicar las que fallaste',retake:'Repetir examen',missedT:'Para repasar:',accent:a=>`Ojo con el acento: ${a}`,installIOS:'Instálala como app: toca Compartir y luego Añadir a pantalla de inicio.',installBtn:'Instalar',installTxt:'Instala la app para usarla sin internet.',theme:{auto:'Tema: automático',light:'Tema: claro',dark:'Tema: oscuro'},heroT:'¿Jugamos una ronda?',goalOf:(x,g)=>`${x} de ${g} XP hoy`,goal:'Meta diaria',goalLeft:n=>`Te faltan ${n} XP para la meta de hoy`,goalDone:'¡Meta del día cumplida!',quick:'Mezcla rápida',quickSub:'10 palabras de todos los temas',start:'Empezar a practicar',review:'Repasar errores',reviewSub:'Aquí vuelven las palabras que fallaste',reviewNone:'No tienes errores ahora',direction:'Dirección',topics:'Temas',note:'Todas las palabras son de las hojas de clase. Para responder hablando en iPhone, usa Safari con Siri y Dictado activados. También puedes escribir.',mastered:'dominadas',dirs:['EN → ES','ES → EN'],snd:['Sonido activado','Sonido desactivado'],
  ask:'¿Qué significa en inglés?',tap:'Toca y dilo en inglés',tap0:'Toca y dilo',listening:'Escuchando…',type:'Escribir',show:'Ver respuesta',ph:'Escríbelo en inglés…',back:'Atrás',check:'Comprobar',knew:'¿Lo sabías?',no:'Todavía no',yes:'Sí',
  praise:['¡Correcto!','¡Muy bien!','¡Perfecto!','¡Eso es!'],wrong:'Casi…',answer:'Respuesta: ',said:'Dijiste',cont:'Continuar',hear:'Escuchar en español',quit:'Volver a los temas',inrow:n=>n+' seguidas',
  done:['¡Lección completada!','¡Presume un poco!','¡Buen esfuerzo!'],doneSub:['Ya le estás agarrando el truco.','Sin errores. Eres muy bueno en esto.','Cada ronda hace la siguiente más fácil.'],xp:'XP TOTAL',acc:['BIEN','GENIAL','INCREÍBLE'],time:['CONSTANTE','RÁPIDO','VELOZ'],toReview:'Guardadas en Repasar errores:',again:'Practicar otra vez',home:'Continuar',
@@ -481,7 +519,7 @@ es:{theme:{auto:'Tema: automático',light:'Tema: claro',dark:'Tema: oscuro'},her
  err:{'not-allowed':'Micrófono bloqueado. Permítelo para esta página o escribe tu respuesta.','service-not-allowed':'En iPhone, activa Siri y Dictado en Ajustes y abre esta página en Safari. O escribe tu respuesta.','no-speech':'No te oí. Toca e inténtalo otra vez.','audio-capture':'No hay micrófono. Escribe tu respuesta.','network':'Para hablar necesitas internet. Escribe tu respuesta.'},errX:'No funcionó. Toca para intentarlo otra vez o escríbelo.',noCatch:'No te entendí. Toca e inténtalo otra vez.',noStart:'El micrófono no pudo empezar. Escribe tu respuesta.'}};
 const NAME_EN={'Todo':'Everything','General':'General','Verbos':'Verbs','Deportes':'Sports','Uniforme y colores':'Uniform and colors','Fútbol, béisbol, básquet':'Soccer, baseball, basketball','Tenis, natación, Olímpicos':'Tennis, swimming, Olympics','Verbos que cambian':'Stem-changing verbs','Gustar':'Likes and dislikes'};
 let dir=store.get('dir','es');if(dir!=='es'&&dir!=='en')dir='es';
-let ui='en',deck=DECKS[0],queue=[],pos=0,missed=[],firstRight=0,cur=null,done=false,rec=null,recTimer=0,combo=0,bestCombo=0,roundXP=0,t0=0,isReview=false,streakUp=false;
+let test=false,answers=[],ui='en',deck=DECKS[0],queue=[],pos=0,missed=[],firstRight=0,cur=null,done=false,rec=null,recTimer=0,combo=0,bestCombo=0,roundXP=0,t0=0,isReview=false,streakUp=false;
 const homeLang=()=>dir==='en'?'es':'en';
 const cardLang=()=>cur&&cur.d==='en'?'es':'en';
 const tr=k=>T[ui][k];
@@ -496,6 +534,9 @@ function matches(heard,c){const t=norm(heard),tc=t.replace(/^(el|la|los|las|un|u
 function sayText(es){return es.split(',').map(p=>{p=p.trim();const m=p.match(/^el\/la (.+)$/);if(!m)return p;const w=m[1];if(/o\(a\)$/.test(w))return'el '+w.replace('o(a)','o')+', la '+w.replace('o(a)','a');if(/\(a\)$/.test(w))return'el '+w.replace('(a)','')+', la '+w.replace('(a)','a');return'el '+w+', la '+w}).join(', ')}
 function slug(es){return es.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const ACC=['á','é','í','ó','ú','ñ','ü','¿','¡'];
+function rawVariants(es){const out=new Set();const n=s=>s.toLowerCase().replace(/[¿?¡!.,;:"]/g,' ').replace(/\s+/g,' ').trim();for(let p of es.split(',')){p=p.replace(/el\/la /g,'').trim();const forms=/o\(a\)/.test(p)?[p.replace(/o\(a\)/,'o'),p.replace(/o\(a\)/,'a')]:/\(a\)/.test(p)?[p.replace('(a)',''),p.replace('(a)','a')]:[p];for(const f of forms){const v=n(f);out.add(v);out.add(v.replace(/^(el|la|los|las|un|una) /,''))}}return[...out]}
+function accentSlip(typed,c){if(c.d!=='es'||!/[áéíóúñü]/.test(c.es))return false;const t=typed.toLowerCase().replace(/[¿?¡!.,;:"]/g,' ').replace(/\s+/g,' ').trim();return!rawVariants(c.es).some(v=>t===v||(' '+t+' ').includes(' '+v+' '))}
 function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function keyOf(w){return w.en+'|'+w.es}
 
@@ -570,16 +611,24 @@ function renderHome(){
   $('mascotHome').innerHTML=mascot(x>=GOAL?'cheer':'happy');
   requestAnimationFrame(()=>{$('goalArc').style.strokeDashoffset=282.7*(1-Math.min(1,x/GOAL))});
   const mk=mistakes().length;$('reviewN').textContent=mk;$('reviewBtn').style.display=mk?'flex':'none';
+  renderInstall();
   $('theme').innerHTML=TH_ICON[theme];$('theme').setAttribute('aria-label',tr('theme')[theme]);
   $('snd').innerHTML=soundOn?SND_ON:SND_OFF;$('snd').setAttribute('aria-label',tr('snd')[soundOn?0:1]);
+}
+function renderTests(){
+  setUI(homeLang());
+  $('testBack').setAttribute('aria-label',tr('quit'));
+  $('testTopics').innerHTML=DECKS.map((d,n)=>{const ic=ICONS[d.name]||['38',''];const best=store.get('test-'+d.name+'-'+dir,null);const cnt=d.name==='Todo'?tr('testAll'):d.w.length+' '+(ui==='es'?'palabras':'words');return`<button class="tt" type="button" data-i="${n}" style="--h:${ic[0]}"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[1]}</svg></span><b>${esc(nm(d.name))}</b><small>${cnt}${best!=null?` · ${tr('testBest')} <em>${best}%</em>`:''}</small></button>`}).join('');
+  view('testV');
 }
 function view(id){for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id===id);window.scrollTo(0,0)}
 
 /* practice */
-function start(list,review){
-  stopRec();hideSheet();isReview=!!review;
+function start(list,review,isTest){
+  stopRec();hideSheet();isReview=!!review;test=!!isTest;answers=[];
   const src=list||deck.w;
-  queue=shuffle([...src]).slice(0,ROUND).map(w=>({...w,again:false,d:dir}));
+  const n=test?(deck.name==='Todo'?20:src.length):ROUND;
+  queue=shuffle([...src]).slice(0,n).map(w=>({...w,again:false,d:dir}));
   pos=0;missed=[];firstRight=0;combo=0;bestCombo=0;roundXP=0;t0=Date.now();
   view('play');show();
 }
@@ -592,6 +641,8 @@ function mode(m){
 function progress(){
   $('count').textContent=Math.min(pos+1,queue.length)+'/'+queue.length;
   $('pfill').style.width=(pos/queue.length*100)+'%';
+  if(test){$('combo').classList.add('on','test');$('comboT').textContent=tr('testMode');$('pbar').classList.remove('hot');return}
+  $('combo').classList.remove('test');
   $('combo').classList.toggle('on',combo>=2);$('comboT').textContent=tr('inrow')(combo);
   $('pbar').classList.toggle('hot',combo>=3);
 }
@@ -601,16 +652,19 @@ function show(){
   const toEs=cur.d==='es';
   $('ask').textContent=tr('ask');
   $('word').textContent=toEs?cur.en:cur.es;
-  $('hint').textContent=cur.h?`(${cur.h})`:'';
+  $('hint').textContent=cur.h&&!test?`(${cur.h})`:'';
   $('answer').textContent=toEs?cur.es:cur.en;
   $('flip').classList.remove('on');
-  $('spk').classList.toggle('on',!toEs);
+  $('spk').classList.toggle('on',!toEs&&!test);
+  $('showBtn').hidden=test;$('skipBtn').hidden=!test;$('skipL').textContent=tr('skip');
+  $('accs').classList.toggle('on',toEs);$('accs').setAttribute('aria-label','Accents');
+  $('accs').innerHTML=ACC.map(a=>`<button type="button" data-a="${a}">${a}</button>`).join('');
   $('micl').textContent=tr('tap');
   $('typeIn').value='';$('typeIn').lang=toEs?'es':'en';$('typeIn').placeholder=tr('ph');$('typeIn').setAttribute('aria-label',tr('ph'));
   $('typeL').textContent=tr('type');$('showL').textContent=tr('show');$('typeOk').textContent=tr('check');
   $('selfQ').textContent=tr('knew');$('selfNo').textContent=tr('no');$('selfYes').textContent=tr('yes');$('go').textContent=tr('cont');
   $('spk').setAttribute('aria-label',tr('hear'));$('quit').setAttribute('aria-label',tr('quit'));$('mic').setAttribute('aria-label',tr('tap'));
-  $('typeCancel').textContent=SR?tr('back'):tr('show');
+  $('typeCancel').textContent=SR?tr('back'):(test?tr('skip'):tr('show'));
   mode(SR?'idle':'type');progress();
   const c=$('card');c.classList.remove('in','shake','win');void c.offsetWidth;c.classList.add('in');
 }
@@ -623,11 +677,11 @@ function grade(right,self){
   if(right){
     s.b=Math.min(4,s.b+1);combo++;bestCombo=Math.max(bestCombo,combo);
     if(!cur.again)firstRight++;
-    xp=self?5:10;if(combo>=3)xp+=5;
+    xp=test?5:(self?5:10);if(combo>=3&&!test)xp+=5;
   }else{
     s.b=0;s.w++;combo=0;
     if(!missed.includes(cur))missed.push(cur);
-    if(!cur.again)queue.push({...cur,again:true});
+    if(!cur.again&&!test)queue.push({...cur,again:true});
   }
   P.words[k]=s;save();
   if(xp){roundXP+=xp;addXP(xp)}
@@ -641,12 +695,17 @@ function feedback(right,xp){
   else{c.classList.add('shake');sfx.bad();try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
   progress();
 }
-function verdict(right,said){
+function verdict(right,said,typed){
+  if(test){
+    answers.push({w:cur,right,said:said||''});grade(right,false);sfx.tap();mode('none');
+    const c=$('card');c.classList.remove('in','shake','win');
+    setTimeout(next,160);return;
+  }
   reveal();const xp=grade(right,false);mode('none');feedback(right,xp);speak(true,350);
   const s=$('sheet');s.className='sheet on '+(right?'ok':'bad');
   $('vt').innerHTML=(right?ICO_OK:ICO_BAD)+(right?tr('praise')[Math.floor(Math.random()*4)]:tr('wrong'));
   $('vs').textContent=(right?'':tr('answer'))+(cur.d==='es'?cur.es:cur.en);
-  $('vh').textContent=said?tr('said')+' “'+said+'”':'';
+  $('vh').textContent=right&&typed&&accentSlip(said,cur)?tr('accent')(cur.es):said?tr('said')+' “'+said+'”':'';
   $('go').focus({preventScroll:true});
 }
 function hideSheet(){$('sheet').className='sheet'}
@@ -655,6 +714,7 @@ function next(){hideSheet();pos++;if(pos<queue.length){show();return}finish()}
 /* lesson complete */
 function finish(){
   stopRec();
+  if(test){finishTest();return}
   const total=queue.filter(q=>!q.again).length;
   const bonus=10+(firstRight===total?10:0);roundXP+=bonus;addXP(bonus);
   streakUp=markDay();
@@ -682,6 +742,25 @@ function showStreak(){
   const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg>';
   $('week').innerHTML=tr('days').map((l,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);const has=set.has(dayKey(x));return`<div>${l}<i class="${has?'y':''} ${i===dow?'t':''}">${has?CHECK:''}</i></div>`}).join('');
   view('streakV');sfx.streak();
+}
+
+function finishTest(){
+  const total=answers.length,c=answers.filter(a=>a.right).length,pct=Math.round(c/Math.max(total,1)*100);
+  addXP(10);roundXP=0;streakUp=markDay();
+  const key='test-'+deck.name+'-'+dir;if(pct>store.get(key,-1))store.set(key,pct);
+  setUI(homeLang());
+  const g=pct>=90?0:pct>=75?1:pct>=60?2:3;
+  pickMascot();$('mascotDone').innerHTML=mascot(g<3?'cheer':'happy');
+  $('doneT').textContent=tr('gradeT')[g];$('doneS').textContent=tr('gradeS')(c,total);
+  const secs=Math.round((Date.now()-t0)/1000),fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const col=pct>=75?'var(--ok)':pct>=60?'var(--xp)':'var(--bad)';
+  $('tiles').innerHTML=`<div class="st" style="--c:${col}"><b>${tr('score')}</b><span>${pct}%</span></div><div class="st" style="--c:var(--blue)"><b>${tr('correct')}</b><span>${c}/${total}</span></div><div class="st" style="--c:var(--mute)"><b>${tr('timeL')}</b><span>${fmt(secs)}</span></div>`;
+  const miss=answers.filter(a=>!a.right);
+  $('miss').style.display=miss.length?'':'none';
+  $('miss').innerHTML=miss.length?`<p>${tr('missedT')}</p>`+miss.map(a=>{const q=a.w.d==='es'?a.w.en:a.w.es,ans=a.w.d==='es'?a.w.es:a.w.en;return`<div><span>${esc(q)}${a.said?`<br><small style="color:var(--mute);font-weight:700">${tr('youSaid')}: ${esc(a.said)}</small>`:''}</span><span>${esc(ans)}</span></div>`}).join(''):'';
+  missed=miss.map(a=>a.w);
+  $('cont2').textContent=tr('home');$('again').textContent=miss.length?tr('practiseMissed'):tr('retake');
+  view('done');sfx.done();if(g<3)confetti(g===0?160:90);
 }
 
 /* confetti: one canvas burst, skipped when reduced motion is on */
@@ -724,19 +803,43 @@ $('quick').addEventListener('click',()=>{unlock();deck=DECKS[0];start()});
 $('reviewBtn').addEventListener('click',()=>{unlock();deck=DECKS[0];start(mistakes(),true)});
 $('theme').addEventListener('click',()=>{theme={auto:'light',light:'dark',dark:'auto'}[theme];store.set('theme',theme);applyTheme();sfx.tap();renderHome()});
 $('snd').addEventListener('click',()=>{soundOn=!soundOn;store.set('sound',soundOn);unlock();sfx.tap();renderHome()});
+$('testBtn').addEventListener('click',()=>{unlock();sfx.tap();renderTests()});
+$('testBack').addEventListener('click',()=>{renderHome();view('home')});
+$('testTopics').addEventListener('click',e=>{const b=e.target.closest('.tt');if(!b)return;unlock();deck=DECKS[+b.dataset.i];start(null,false,true)});
+$('skipBtn').addEventListener('click',()=>{stopRec();verdict(false,'')});
+$('accs').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('accs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=$('typeIn'),s=i.selectionStart??i.value.length,en=i.selectionEnd??s;i.value=i.value.slice(0,s)+b.dataset.a+i.value.slice(en);i.focus();i.setSelectionRange(s+1,s+1)});
 $('mic').addEventListener('click',()=>{unlock();listen()});
 $('showBtn').addEventListener('click',()=>{unlock();stopRec();reveal();speak(true);mode('self')});
 $('typeBtn').addEventListener('click',()=>{unlock();stopRec();mode('type');$('typeIn').focus()});
-$('typeCancel').addEventListener('click',()=>{if(SR)mode('idle');else{reveal();speak(true);mode('self')}});
-$('typer').addEventListener('submit',e=>{e.preventDefault();unlock();const v=$('typeIn').value.trim();if(!v){$('typeIn').focus();return}$('typeIn').blur();verdict(matches(v,cur),v)});
+$('typeCancel').addEventListener('click',()=>{if(SR)mode('idle');else if(test)verdict(false,'');else{reveal();speak(true);mode('self')}});
+$('typer').addEventListener('submit',e=>{e.preventDefault();unlock();const v=$('typeIn').value.trim();if(!v){$('typeIn').focus();return}$('typeIn').blur();verdict(matches(v,cur),v,true)});
 $('selfYes').addEventListener('click',()=>{if(done)return;const xp=grade(true,true);feedback(true,xp);setTimeout(next,450)});
 $('selfNo').addEventListener('click',()=>{if(done)return;grade(false,true);feedback(false,0);setTimeout(next,450)});
 $('go').addEventListener('click',next);
 $('spk').addEventListener('click',()=>{unlock();speak(false)});
 $('quit').addEventListener('click',()=>{stopRec();hideSheet();renderHome();view('home')});
 $('cont2').addEventListener('click',()=>{if(streakUp){streakUp=false;showStreak()}else{renderHome();view('home')}});
-$('again').addEventListener('click',()=>{const m=missed.map(({again,d,...w})=>w);start(m.length?m:null,isReview)});
+$('again').addEventListener('click',()=>{const m=missed.map(({again,d,...w})=>w);if(test){if(m.length)start(m,false,false);else start(null,false,true);return}start(m.length?m:null,isReview)});
 $('streakGo').addEventListener('click',()=>{renderHome();view('home')});
+
+/* install as an app + offline */
+let deferredPrompt=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const topLevel=(()=>{try{return window.self===window.top}catch(e){return false}})();
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function renderInstall(){
+  const el=$('install');
+  if(standalone||!topLevel||store.get('installX',false)){el.hidden=true;return}
+  if(deferredPrompt){$('installT').textContent=tr('installTxt');$('installGo').hidden=false;$('installGo').textContent=tr('installBtn');el.hidden=false}
+  else if(isIOS){$('installT').textContent=tr('installIOS');$('installGo').hidden=true;el.hidden=false}
+  else el.hidden=true;
+  $('installX').setAttribute('aria-label',ui==='es'?'Cerrar':'Dismiss');
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;renderInstall()});
+$('installGo').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;renderInstall()});
+$('installX').addEventListener('click',()=>{store.set('installX',true);renderInstall()});
+if('serviceWorker' in navigator&&topLevel&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 
 pickMascot();applyTheme();renderHome();
 }
