@@ -108,7 +108,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 </style>
 <section class="view home on" id="home">
   <div class="hdr">
-    <span class="stats" id="stats"><span class="f"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.4 2.5 1.6 0 2.6-1.3 2.3-3.4C17.8 10.3 19 12.8 19 15a7 7 0 1 1-14 0c0-4.6 4-7.2 7-13z"/></svg><em id="streakN" style="font-style:normal;color:var(--ink)">0</em></span><span class="b"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><em id="xpN" style="font-style:normal;color:var(--ink)">0</em></span></span>
+    <span class="stats" id="stats"><span class="b"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><em id="xpN" style="font-style:normal;color:var(--ink)">0</em></span></span>
     <span style="display:flex"><button class="snd" id="theme" type="button"></button><button class="snd" id="snd" type="button"></button></span>
   </div>
   <h1 class="ttl">¿Cómo se dice?</h1>
@@ -201,8 +201,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .mic.live::after{animation:ring 1.4s var(--ease) .45s infinite}
 @keyframes ring{0%{transform:scale(1);opacity:.35}100%{transform:scale(1.7);opacity:0}}
 .micl{font-weight:800;font-size:15px;margin:14px 0 0;color:var(--mute);min-height:22px;text-align:center;text-wrap:balance}
-.alt{display:flex;gap:4px;margin-top:8px}
-.txt{min-height:44px;padding:0 14px;border-radius:12px;font-weight:800;font-size:15px;color:var(--mute);display:inline-flex;align-items:center;gap:7px}
+.alt{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:8px}
+.txt{min-height:44px;padding:0 12px;border-radius:12px;font-weight:800;font-size:15px;color:var(--mute);display:inline-flex;align-items:center;gap:7px}
 .txt svg{width:18px;height:18px}
 .txt[hidden]{display:none}
 .combo.test{color:var(--blue)}.combo.test svg{display:none}
@@ -232,7 +232,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     <div class="alt" id="alt">
       <button class="txt" id="typeBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg><span id="typeL"></span></button>
       <button class="txt" id="showBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="showL"></span></button>
-      <button class="txt" id="skipBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></svg><span id="skipL"></span></button>
+      <button class="txt" id="laterBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6M20 5v14"/></svg><span id="laterL"></span></button>
+      <button class="txt" id="skipBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4M12 17h.01"/></svg><span id="skipL"></span></button>
     </div>
     <form class="typer" id="typer" autocomplete="off">
       <div class="accs" id="accs" role="group"></div>
@@ -505,13 +506,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('csd-'+k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('csd-'+k,JSON.stringify(v))}catch(e){}}};
 const T={
-en:{testT:'Take a test',testS:'Like the real thing. Grade at the end.',testLong:'Every word in a topic, once. No hints, no answers until the end. Then you get your grade.',testAll:'20 random words',testBest:'Best',testMode:'Test',skip:'I don’t know',gradeT:['Excellent!','Good work!','You passed!','Keep practicing'],gradeS:(c,n)=>`${c} of ${n} correct`,score:'SCORE',timeL:'TIME',correct:'CORRECT',youSaid:'You',practiseMissed:'Practice the ones you missed',retake:'Retake test',missedT:'To review:',accent:a=>`Watch the accent: ${a}`,installIOS:'Install it like an app: tap Share, then Add to Home Screen.',installBtn:'Install',installTxt:'Install the app to use it offline.',theme:{auto:'Theme: automatic',light:'Theme: light',dark:'Theme: dark'},heroT:'Ready for a round?',goalOf:(x,g)=>`${x} of ${g} XP today`,goal:'Daily goal',goalLeft:n=>`${n} more XP to hit today’s goal`,goalDone:'Daily goal done!',quick:'Quick mix',quickSub:'10 words from every topic',start:'Start practice',review:'Review mistakes',reviewSub:'Words you got wrong come back here',reviewNone:'No mistakes right now',direction:'Practice direction',topics:'Topics',note:'Every word is from the class sheets. To speak your answers on iPhone, use Safari with Siri & Dictation turned on. You can always type instead.',mastered:'mastered',dirs:['EN → ES','ES → EN'],snd:['Sound on','Sound off'],
+en:{later:'Skip',laterAria:'Skip for now and come back to it at the end',testT:'Take a test',testS:'Like the real thing. Grade at the end.',testLong:'Every word in a topic, once. No hints, no answers until the end. Then you get your grade.',testAll:'20 random words',testBest:'Best',testMode:'Test',skip:'I don’t know',gradeT:['Excellent!','Good work!','You passed!','Keep practicing'],gradeS:(c,n)=>`${c} of ${n} correct`,score:'SCORE',timeL:'TIME',correct:'CORRECT',youSaid:'You',practiseMissed:'Practice the ones you missed',retake:'Retake test',missedT:'To review:',accent:a=>`Watch the accent: ${a}`,installIOS:'Install it like an app: tap Share, then Add to Home Screen.',installBtn:'Install',installTxt:'Install the app to use it offline.',theme:{light:'Switch to light mode',dark:'Switch to dark mode'},heroT:'Ready for a round?',goalOf:(x,g)=>`${x} of ${g} XP today`,goal:'Daily goal',goalLeft:n=>`${n} more XP to hit today’s goal`,goalDone:'Daily goal done!',quick:'Quick mix',quickSub:'10 words from every topic',start:'Start practice',review:'Review mistakes',reviewSub:'Words you got wrong come back here',reviewNone:'No mistakes right now',direction:'Practice direction',topics:'Topics',note:'Every word is from the class sheets. To speak your answers on iPhone, use Safari with Siri & Dictation turned on. You can always type instead.',mastered:'mastered',dirs:['EN → ES','ES → EN'],snd:['Sound on','Sound off'],
  ask:'How do you say this in Spanish?',tap:'Tap and say it in Spanish',tap0:'Tap and say it',listening:'Listening…',type:'Type it',show:'Show answer',ph:'Type it in Spanish…',back:'Back',check:'Check',knew:'Did you know it?',no:'Not yet',yes:'Yes',
  praise:['Correct!','Great job!','Perfect!','Nailed it!'],wrong:'Not quite',answer:'Answer: ',said:'You said',cont:'Continue',hear:'Play the Spanish',quit:'Back to topics',inrow:n=>n+' in a row',
  done:['Lesson complete!','Go ahead, brag!','Nice effort!'],doneSub:['You’re getting the hang of this.','No mistakes. You’re really good at this.','Every round makes the next one easier.'],xp:'TOTAL XP',acc:['GOOD','GREAT','AMAZING'],time:['STEADY','QUICK','BLAZING'],toReview:'Saved to Review mistakes:',again:'Practice again',home:'Continue',
  streak:'day streak',streakS:n=>n===1?'You started a streak. Come back tomorrow to keep it going.':'Practice every day to keep it growing.',committed:'I’m committed',days:['M','T','W','T','F','S','S'],
  err:{'not-allowed':'Microphone blocked. Allow it for this site, or type your answer.','service-not-allowed':'On iPhone, turn on Siri & Dictation in Settings and open this page in Safari. Or type your answer.','no-speech':'I didn’t hear anything. Tap and try again.','audio-capture':'No microphone found. Type your answer instead.','network':'Speaking needs an internet connection. Type your answer instead.'},errX:'Speaking didn’t work. Tap to try again, or type it.',noCatch:'I didn’t catch that. Tap and try again.',noStart:'The microphone couldn’t start. Type your answer instead.'},
-es:{testT:'Hacer un examen',testS:'Como el de verdad. Nota al final.',testLong:'Todas las palabras de un tema, una vez. Sin pistas ni respuestas hasta el final. Luego ves tu nota.',testAll:'20 palabras al azar',testBest:'Mejor',testMode:'Examen',skip:'No lo sé',gradeT:['¡Excelente!','¡Buen trabajo!','¡Aprobado!','Sigue practicando'],gradeS:(c,n)=>`${c} de ${n} correctas`,score:'NOTA',timeL:'TIEMPO',correct:'CORRECTAS',youSaid:'Tú',practiseMissed:'Practicar las que fallaste',retake:'Repetir examen',missedT:'Para repasar:',accent:a=>`Ojo con el acento: ${a}`,installIOS:'Instálala como app: toca Compartir y luego Añadir a pantalla de inicio.',installBtn:'Instalar',installTxt:'Instala la app para usarla sin internet.',theme:{auto:'Tema: automático',light:'Tema: claro',dark:'Tema: oscuro'},heroT:'¿Jugamos una ronda?',goalOf:(x,g)=>`${x} de ${g} XP hoy`,goal:'Meta diaria',goalLeft:n=>`Te faltan ${n} XP para la meta de hoy`,goalDone:'¡Meta del día cumplida!',quick:'Mezcla rápida',quickSub:'10 palabras de todos los temas',start:'Empezar a practicar',review:'Repasar errores',reviewSub:'Aquí vuelven las palabras que fallaste',reviewNone:'No tienes errores ahora',direction:'Dirección',topics:'Temas',note:'Todas las palabras son de las hojas de clase. Para responder hablando en iPhone, usa Safari con Siri y Dictado activados. También puedes escribir.',mastered:'dominadas',dirs:['EN → ES','ES → EN'],snd:['Sonido activado','Sonido desactivado'],
+es:{later:'Saltar',laterAria:'Saltar por ahora y volver al final',testT:'Hacer un examen',testS:'Como el de verdad. Nota al final.',testLong:'Todas las palabras de un tema, una vez. Sin pistas ni respuestas hasta el final. Luego ves tu nota.',testAll:'20 palabras al azar',testBest:'Mejor',testMode:'Examen',skip:'No lo sé',gradeT:['¡Excelente!','¡Buen trabajo!','¡Aprobado!','Sigue practicando'],gradeS:(c,n)=>`${c} de ${n} correctas`,score:'NOTA',timeL:'TIEMPO',correct:'CORRECTAS',youSaid:'Tú',practiseMissed:'Practicar las que fallaste',retake:'Repetir examen',missedT:'Para repasar:',accent:a=>`Ojo con el acento: ${a}`,installIOS:'Instálala como app: toca Compartir y luego Añadir a pantalla de inicio.',installBtn:'Instalar',installTxt:'Instala la app para usarla sin internet.',theme:{light:'Cambiar a modo claro',dark:'Cambiar a modo oscuro'},heroT:'¿Jugamos una ronda?',goalOf:(x,g)=>`${x} de ${g} XP hoy`,goal:'Meta diaria',goalLeft:n=>`Te faltan ${n} XP para la meta de hoy`,goalDone:'¡Meta del día cumplida!',quick:'Mezcla rápida',quickSub:'10 palabras de todos los temas',start:'Empezar a practicar',review:'Repasar errores',reviewSub:'Aquí vuelven las palabras que fallaste',reviewNone:'No tienes errores ahora',direction:'Dirección',topics:'Temas',note:'Todas las palabras son de las hojas de clase. Para responder hablando en iPhone, usa Safari con Siri y Dictado activados. También puedes escribir.',mastered:'dominadas',dirs:['EN → ES','ES → EN'],snd:['Sonido activado','Sonido desactivado'],
  ask:'¿Qué significa en inglés?',tap:'Toca y dilo en inglés',tap0:'Toca y dilo',listening:'Escuchando…',type:'Escribir',show:'Ver respuesta',ph:'Escríbelo en inglés…',back:'Atrás',check:'Comprobar',knew:'¿Lo sabías?',no:'Todavía no',yes:'Sí',
  praise:['¡Correcto!','¡Muy bien!','¡Perfecto!','¡Eso es!'],wrong:'Casi…',answer:'Respuesta: ',said:'Dijiste',cont:'Continuar',hear:'Escuchar en español',quit:'Volver a los temas',inrow:n=>n+' seguidas',
  done:['¡Lección completada!','¡Presume un poco!','¡Buen esfuerzo!'],doneSub:['Ya le estás agarrando el truco.','Sin errores. Eres muy bueno en esto.','Cada ronda hace la siguiente más fácil.'],xp:'XP TOTAL',acc:['BIEN','GENIAL','INCREÍBLE'],time:['CONSTANTE','RÁPIDO','VELOZ'],toReview:'Guardadas en Repasar errores:',again:'Practicar otra vez',home:'Continuar',
@@ -604,7 +605,7 @@ function renderHome(){
   $('dirs').setAttribute('aria-label',tr('direction'));
   $('segPill').style.transform=`translateX(${dir==='en'?100:0}%)`;
   $('topics').innerHTML=DECKS.slice(1).map((d,n)=>{const ic=ICONS[d.name]||['38',''];const m=d.w.filter(mastered).length;return`<button class="tt" type="button" data-i="${n+1}" style="--h:${ic[0]}"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[1]}</svg></span><b>${esc(nm(d.name))}</b><span class="tp"><span class="tb"><i style="width:${m/d.w.length*100}%"></i></span><small>${m}/${d.w.length}</small></span></button>`}).join('');
-  const s=streakCount();$('streakN').textContent=s;$('xpN').textContent=P.xp;$('stats').setAttribute('aria-label',`${s} ${tr('streak')}, ${P.xp} XP`);
+  $('xpN').textContent=P.xp;$('stats').setAttribute('aria-label',`${P.xp} XP`);
   const x=xpToday();
   $('heroT').textContent=x>=GOAL?tr('goalDone'):tr('heroT');
   $('goalN').textContent=tr('goalOf')(Math.min(x,GOAL),GOAL);
@@ -612,7 +613,8 @@ function renderHome(){
   requestAnimationFrame(()=>{$('goalArc').style.strokeDashoffset=282.7*(1-Math.min(1,x/GOAL))});
   const mk=mistakes().length;$('reviewN').textContent=mk;$('reviewBtn').style.display=mk?'flex':'none';
   renderInstall();
-  $('theme').innerHTML=TH_ICON[theme];$('theme').setAttribute('aria-label',tr('theme')[theme]);
+  const showing=theme==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):theme;
+  $('theme').innerHTML=TH_ICON[showing==='dark'?'light':'dark'];$('theme').setAttribute('aria-label',tr('theme')[showing==='dark'?'light':'dark']);
   $('snd').innerHTML=soundOn?SND_ON:SND_OFF;$('snd').setAttribute('aria-label',tr('snd')[soundOn?0:1]);
 }
 function renderTests(){
@@ -657,6 +659,7 @@ function show(){
   $('flip').classList.remove('on');
   $('spk').classList.toggle('on',!toEs&&!test);
   $('showBtn').hidden=test;$('skipBtn').hidden=!test;$('skipL').textContent=tr('skip');
+  $('laterBtn').hidden=pos>=queue.length-1;$('laterL').textContent=tr('later');$('laterBtn').setAttribute('aria-label',tr('laterAria'));
   $('accs').classList.toggle('on',toEs);$('accs').setAttribute('aria-label','Accents');
   $('accs').innerHTML=ACC.map(a=>`<button type="button" data-a="${a}">${a}</button>`).join('');
   $('micl').textContent=tr('tap');
@@ -801,11 +804,12 @@ $('dirs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('topics').addEventListener('click',e=>{const b=e.target.closest('.tt');if(!b)return;unlock();deck=DECKS[+b.dataset.i];start()});
 $('quick').addEventListener('click',()=>{unlock();deck=DECKS[0];start()});
 $('reviewBtn').addEventListener('click',()=>{unlock();deck=DECKS[0];start(mistakes(),true)});
-$('theme').addEventListener('click',()=>{theme={auto:'light',light:'dark',dark:'auto'}[theme];store.set('theme',theme);applyTheme();sfx.tap();renderHome()});
+$('theme').addEventListener('click',()=>{const showing=theme==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):theme;theme=showing==='dark'?'light':'dark';store.set('theme',theme);applyTheme();sfx.tap();renderHome()});
 $('snd').addEventListener('click',()=>{soundOn=!soundOn;store.set('sound',soundOn);unlock();sfx.tap();renderHome()});
 $('testBtn').addEventListener('click',()=>{unlock();sfx.tap();renderTests()});
 $('testBack').addEventListener('click',()=>{renderHome();view('home')});
 $('testTopics').addEventListener('click',e=>{const b=e.target.closest('.tt');if(!b)return;unlock();deck=DECKS[+b.dataset.i];start(null,false,true)});
+$('laterBtn').addEventListener('click',()=>{if(done||pos>=queue.length-1)return;stopRec();sfx.tap();queue.push(queue.splice(pos,1)[0]);show()});
 $('skipBtn').addEventListener('click',()=>{stopRec();verdict(false,'')});
 $('accs').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('accs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=$('typeIn'),s=i.selectionStart??i.value.length,en=i.selectionEnd??s;i.value=i.value.slice(0,s)+b.dataset.a+i.value.slice(en);i.focus();i.setSelectionRange(s+1,s+1)});
@@ -819,7 +823,7 @@ $('selfNo').addEventListener('click',()=>{if(done)return;grade(false,true);feedb
 $('go').addEventListener('click',next);
 $('spk').addEventListener('click',()=>{unlock();speak(false)});
 $('quit').addEventListener('click',()=>{stopRec();hideSheet();renderHome();view('home')});
-$('cont2').addEventListener('click',()=>{if(streakUp){streakUp=false;showStreak()}else{renderHome();view('home')}});
+$('cont2').addEventListener('click',()=>{renderHome();view('home')});
 $('again').addEventListener('click',()=>{const m=missed.map(({again,d,...w})=>w);if(test){if(m.length)start(m,false,false);else start(null,false,true);return}start(m.length?m:null,isReview)});
 $('streakGo').addEventListener('click',()=>{renderHome();view('home')});
 
