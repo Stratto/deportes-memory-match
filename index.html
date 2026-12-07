@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Cómo se dice?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a gym-class scoreboard: loud, quick, encouraging
+   IDEA: a coach's flash card held up on court: English on the front, Spanish on the back
+   PICTURE: one big card, front and centre
+   COLOUR and TYPE: court navy, hardwood orange, white lines; Barlow Condensed for scores
+   LAYOUT: score strip, topic chips, the card, two big buttons */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0d1530);--ink:light-dark(#14203f,#eef1f8);--navy:#14245e;--navy2:#1d3384;--org:#ff6a13;--ok:#1aa36b;--bad:#d93a3a;--card:light-dark(#fff,#1a2650);--line:light-dark(#d9d3c6,#2a3a6e);--soft:light-dark(#5b6584,#a9b3d1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff;border-bottom:6px solid var(--org);padding:14px 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:800 clamp(28px,6vw,40px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+.sub{margin:2px 0 0;color:#c7d0f0;font-size:14px}
+.score{display:flex;gap:8px;flex:none}
+.stat{background:#0a1640;border:2px solid #2d43a0;border-radius:10px;padding:4px 10px;text-align:center;min-width:64px}
+.stat b{display:block;font:800 28px/1 "Barlow Condensed",sans-serif;color:var(--org);font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:#c7d0f0}
+</style>
+<header>
+  <div class="wrap">
+    <div><h1>¿Cómo se dice?</h1><p class="sub">Unidad 9 · Los deportes · Spanish ⇄ English</p></div>
+    <div class="score" aria-live="polite">
+      <div class="stat"><b id="sOk">0</b><span>Bien</span></div>
+      <div class="stat"><b id="sPos">1/10</b><span>Carta</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 10px;scrollbar-width:thin}
+.chip{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--org);border-color:var(--org);color:#fff}
+.dirs{padding-top:0}.dirs .chip[aria-pressed=true]{background:var(--navy2);border-color:var(--navy2)}
+</style>
+<nav class="wrap"><div class="chips" id="chips" role="group" aria-label="Elige el tema"></div><div class="chips dirs" id="dirs" role="group" aria-label="Direction"></div></nav>
+
+<style>
+.card{background:var(--card);border-radius:18px;border:3px solid var(--navy2);border-top-width:14px;box-shadow:0 5px 0 rgba(0,0,0,.18);padding:22px 18px 20px;text-align:center;margin-top:6px}
+.ask{font-size:14px;color:var(--soft);margin:0}
+.en{font:800 clamp(34px,9vw,52px)/1.05 "Barlow Condensed",sans-serif;margin:8px 0 4px;text-wrap:balance}
+.hint{font-size:15px;color:var(--soft);min-height:22px;margin:0}
+.ans{margin:18px 0 0;padding-top:16px;border-top:2px dashed var(--line);display:none}
+.ans.on{display:block}
+.es{font:800 clamp(30px,8vw,46px)/1.1 "Barlow Condensed",sans-serif;color:var(--org);margin:0;text-wrap:balance}
+.heard{font-size:15px;margin:8px 0 0;color:var(--soft)}
+.verdict{font:800 26px/1.2 "Barlow Condensed",sans-serif;margin:8px 0 0}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.listen{border:2px solid var(--line);background:none;border-radius:999px;padding:6px 14px;min-height:44px;margin-top:10px;font-weight:600;font-size:15px;display:inline-flex;gap:6px;align-items:center}
+.listen svg,.big svg{width:22px;height:22px}
+</style>
+<main class="wrap">
+  <section class="card" id="card">
+    <p class="ask" id="ask"></p>
+    <p class="en" id="en"></p>
+    <p class="hint" id="hint"></p>
+    <div class="ans" id="ans">
+      <p class="es" id="es"></p>
+      <p class="heard" id="heard"></p>
+      <p class="verdict" id="verdict"></p>
+      <button class="listen" id="speak" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Hear the Spanish</button>
+    </div>
+  </section>
+
+<style>
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 0}
+.big{border:0;border-radius:14px;min-height:64px;font:800 24px/1 "Barlow Condensed",sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px}
+.mic{background:var(--org);color:#fff}
+.mic.live{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,106,19,.3)}}
+.show{background:var(--navy);color:#fff}
+.yes{background:var(--ok);color:#fff}.no{background:var(--bad);color:#fff}
+.next{background:var(--navy);color:#fff;grid-column:1/-1}
+.only{grid-column:1/-1}
+.msg{font-size:14px;color:var(--soft);text-align:center;min-height:20px;margin:10px 0 0}
+</style>
+  <div class="btns" id="btns"></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+
+<style>
+.end{display:none;background:var(--card);border-radius:18px;border-top:12px solid var(--org);padding:20px;margin-top:6px}
+.end.on{display:block}
+.end h2{font:800 40px/1.05 "Barlow Condensed",sans-serif;margin:0}
+.end ul{padding-left:20px;margin:8px 0 16px}
+.foot{font-size:13px;color:var(--soft);margin:24px 0 32px}
+</style>
+  <section class="end" id="end" aria-live="polite">
+    <h2 id="endT"></h2>
+    <p id="endMsg"></p>
+    <div id="endList"></div>
+    <button class="big next" id="again" type="button" style="width:100%">Jugar otra vez</button>
+  </section>
+  <p class="foot">Vocabulary from Español B, Unidad 9 and Unidad 5. Saying it aloud needs a microphone and works best in Chrome or Safari.</p>
+</main>
+
+<script>
+{
+const RAW={
+'General':`the sport|el deporte
+the team|el equipo
+the game, the match|el juego, el partido
+the race|la carrera
+the competition|el concurso
+the athlete|el/la atleta, el/la deportista
+the player|el/la jugador(a)
+the fan|el/la aficionado(a)
+the spectator|el/la espectador(a)
+the coach, the trainer|el/la entrenador(a)
+the field|el campo
+the court|la cancha
+the track|la pista
+the pool|la piscina, la alberca
+the sports center|el polideportivo
+the stadium|el estadio
+the ball|la pelota, el balón
+the time (period)|el tiempo
+the point, the score|el tanto`,
+'Verbos':`to play|jugar
+to practice, to do (a sport)|hacer, practicar
+to train|entrenar
+to compete|concursar, competir
+to win|ganar
+to lose|perder
+to tie|empatar
+to applaud|aplaudir
+to participate|participar
+to start|empezar, comenzar
+to be able to|poder
+to give back|devolver
+to scuba dive, to snorkel|bucear
+to climb|escalar
+to ski|esquiar
+to ride a bike|ir en bicicleta
+to ride a horse|montar a caballo
+to sail|navegar
+to skate|patinar
+to row|remar
+to surf|surfear`,
+'Deportes':`track and field|el atletismo
+basketball|el básquetbol, el baloncesto
+baseball|el béisbol
+cycling|el ciclismo
+soccer|el fútbol
+American football|el fútbol americano
+swimming|la natación
+tennis|el tenis
+volleyball|el voleibol
+horseback riding (equestrian)|la equitación
+rock climbing|la escalada
+skiing|el esquí
+golf|el golf
+kayaking|el kayak
+scuba diving, snorkeling|el submarinismo, el buceo
+surfing|el surf
+sailing|la vela
+windsurfing|el windsurf, la plancha de vela
+water sports|los deportes acuáticos
+individual sports|los deportes individuales
+adventure sports|los deportes de aventura
+competition sports|los deportes de competición
+mountain sports|los deportes de montaña
+team sports|los deportes de equipo`,
+'Uniforme y colores':`the jersey|la camiseta, el jersey
+shorts|el pantalón corto, los pantalones cortos
+long socks|los calcetines largos
+sneakers, tennis shoes|las zapatillas, los tenis
+yellow|amarillo
+orange|anaranjado, naranja
+blue|azul
+white|blanco
+gray|gris
+brown|marrón, café
+purple|morado
+black|negro
+red|rojo
+pink|rosado
+green|verde`,
+'Fútbol, béisbol, básquet':`soccer field|el campo de fútbol
+soccer player|el/la futbolista
+goalie|el/la portero(a)
+the goal (the net)|la portería
+a goal (when it's scored)|el gol
+to run|correr
+to dribble|driblar
+to pass|pasar
+to kick|patear
+to block|bloquear
+to guard|guardar
+to enter (the goal)|entrar
+to touch|tocar
+to score a goal|meter un gol
+baseball field|el campo de béisbol
+baseball player|el/la beisbolista
+pitcher|el/la lanzador(a), el pícher
+catcher|el/la receptor(a), el cátcher
+outfielder|el/la jardinero(a)
+to throw|lanzar, tirar
+to catch|atrapar
+to hit|golpear
+the bat|el bate
+the glove, the mitt|el guante
+the base|el platillo, la base
+home run|el jonrón
+basketball court|la cancha de baloncesto
+basketball player|el/la basquetbolista
+the basket|la canasta, el cesto
+to score a basket|encestar`,
+'Tenis, natación, Olímpicos':`tennis court|la cancha de tenis, la pista de tenis
+tennis player|el/la tenista
+singles|individuales
+doubles|dobles
+the racket|la raqueta
+the net|la red
+to pass over the net|pasar por encima de la red
+swimmer|el/la nadador(a)
+to swim|nadar
+swimsuit|el traje de baño, el bañador
+opening ceremony|la ceremonia de inauguración
+the delegation|la delegación
+the record|el récord
+gold medal|la medalla de oro
+silver medal|la medalla de plata
+bronze medal|la medalla de bronce`,
+'Verbos que cambian':`I play|juego|jugar
+you play|juegas|jugar
+he / she plays|juega|jugar
+we play|jugamos|jugar
+you all play (vosotros)|jugáis|jugar
+they play|juegan|jugar
+to start|empezar|e → ie
+to think|pensar|e → ie
+to lose|perder|e → ie
+to prefer|preferir|e → ie
+to have|tener|e → ie
+to want|querer|e → ie
+to be able to|poder|o → ue
+to sleep|dormir|o → ue
+to return, to go back|volver|o → ue
+to give back|devolver|o → ue`,
+'Gustar':`I like rice.|Me gusta el arroz.
+I like to play soccer.|Me gusta jugar al fútbol.
+I like the Rams.|Me gustan los Rams.
+Baseball bores me.|Me aburre el béisbol.
+Math bores me.|A mí me aburren las matemáticas.
+Art interests me.|A mí me interesa el arte.
+Languages interest me.|Me interesan los idiomas.
+I love it.|Me encanta.
+I like it a lot.|Me gusta mucho.
+I like it quite a bit.|Me gusta bastante.
+I like it a little.|Me gusta un poco.
+I don't like it.|No me gusta.
+I don't like it at all.|No me gusta nada.
+Me too.|A mí también.
+Me neither.|A mí tampoco.
+I do. (after a no)|A mí sí.
+I don't. (after a yes)|A mí no.`
+};
+const DECKS=Object.entries(RAW).map(([name,txt])=>({name,w:txt.split('\n').map(l=>{const[en,es,h]=l.split('|');return{en,es,h:h||''}})}));
+DECKS.unshift({name:'Todo',w:DECKS.flatMap(d=>d.w)});
+const ROUND=10;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const LANG='es-MX';
+const DIRS=[['es','English → Español'],['en','Español → English'],['mix','Mixed']];
+let dir='es',deck=DECKS[0],queue=[],pos=0,ok=0,seen=0,missed=[],cur=null,done=false,rec=null;
+
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿?¡!.,;:"]/g,' ').replace(/\s+/g,' ').trim()}
+function variants(es){
+  const out=new Set();
+  for(let p of es.split(',')){
+    p=p.replace(/el\/la /g,'').trim();
+    const forms=/o\(a\)/.test(p)?[p.replace(/o\(a\)/,'o'),p.replace(/o\(a\)/,'a')]:/\(a\)/.test(p)?[p.replace('(a)',''),p.replace('(a)','a')]:[p];
+    for(const f of forms){const n=norm(f);out.add(n);out.add(n.replace(/^(el|la|los|las|un|una) /,''))}
+  }
+  return[...out];
+}
+function variantsEn(en){
+  const out=new Set();
+  for(let p of en.split(',')){const n=norm(p.replace(/\(.*?\)/g,''));out.add(n);out.add(n.replace(/^(the|a|an|to) /,''))}
+  return[...out];
+}
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function matches(heard,c){
+  const t=norm(heard),tc=t.replace(/^(el|la|los|las|un|una|the|a|an|to) /,'');
+  return(c.d==='es'?variants(c.es):variantsEn(c.en)).some(v=>t===v||(' '+t+' ').includes(' '+v+' ')||lev(tc,v)<=(v.length>6?2:v.length>3?1:0));
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function renderChips(){$('chips').innerHTML=DECKS.map((d,i)=>`<button class="chip" data-i="${i}" aria-pressed="${d===deck}">${esc(d.name)}</button>`).join('');$('dirs').innerHTML=DIRS.map(([k,l])=>`<button class="chip" data-d="${k}" aria-pressed="${k===dir}">${l}</button>`).join('')}
+
+function start(){
+  stopRec();
+  queue=shuffle([...deck.w]).slice(0,ROUND).map(w=>({...w,again:false,d:dir==='mix'?(Math.random()<.5?'es':'en'):dir}));
+  pos=0;ok=0;seen=0;missed=[];
+  $('end').classList.remove('on');$('card').style.display='';
+  show();
+}
+
+function show(){
+  cur=queue[pos];done=false;
+  const toEs=cur.d==='es';
+  $('ask').textContent=toEs?'How do you say this in Spanish?':'What does this mean in English?';
+  $('en').textContent=toEs?cur.en:cur.es;
+  $('hint').textContent=cur.h?`(${cur.h})`:(cur.again?'Second try!':'');
+  $('es').textContent=toEs?cur.es:cur.en;
+  $('card').style.borderColor=toEs?'var(--navy2)':'var(--org)';
+  $('heard').textContent='';$('verdict').textContent='';$('verdict').className='verdict';
+  $('ans').classList.remove('on');$('msg').textContent='';
+  $('btns').innerHTML=(SR?`<button class="big mic" id="bMic" type="button">${MIC}Say it</button>`:'')+`<button class="big show${SR?'':' only'}" id="bShow" type="button">Show answer</button>`;
+  stats();
+}
+
+function stats(){$('sOk').textContent=ok;$('sPos').textContent=Math.min(pos+1,queue.length)+'/'+queue.length}
+
+function reveal(){$('ans').classList.add('on');speak(true)}
+
+function mark(right){
+  if(done)return;done=true;seen++;
+  if(right)ok++;
+  else{if(!missed.includes(cur))missed.push(cur);if(!cur.again)queue.push({...cur,again:true})}
+  $('btns').innerHTML='<button class="big next" id="bNext" type="button">Siguiente →</button>';
+  stats();$('bNext').focus();
+}
+
+function verdict(right){
+  const v=$('verdict');v.textContent=right?'¡Correcto!':'Casi… this is the answer';v.className='verdict '+(right?'ok':'bad');
+}
+
+function afterShow(){
+  reveal();
+  $('btns').innerHTML='<button class="big yes" id="bYes" type="button">I knew it</button><button class="big no" id="bNo" type="button">Not yet</button>';
+}
+
+function stopRec(){if(rec){try{rec.abort()}catch(e){}rec=null}}
+
+function listen(){
+  stopRec();
+  const r=new SR();rec=r;
+  r.lang=cur.d==='es'?LANG:'en-US';r.interimResults=false;r.maxAlternatives=5;
+  const b=$('bMic');b.classList.add('live');b.lastChild.textContent='Listening…';
+  $('msg').textContent=cur.d==='es'?'Say it in Spanish now.':'Say it in English now.';
+  let got=false;
+  r.onresult=e=>{
+    got=true;
+    const alts=[...e.results[0]].map(a=>a.transcript);
+    const right=alts.some(a=>matches(a,cur));
+    $('heard').textContent='You said: "'+(right?alts.find(a=>matches(a,cur)):alts[0])+'"';
+    reveal();verdict(right);mark(right);
+  };
+  r.onerror=e=>{
+    $('msg').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone is blocked. Allow it in your browser, or tap Show answer.':e.error==='no-speech'?"I didn't hear anything. Try again.":'Something went wrong with the microphone. Try again.';
+  };
+  r.onend=()=>{rec=null;const m=$('bMic');if(m){m.classList.remove('live');m.lastChild.textContent='Say it'}if(!got&&!$('msg').textContent.startsWith('The')&&!$('msg').textContent.startsWith("I didn't")&&!$('msg').textContent.startsWith('Something'))$('msg').textContent="I didn't catch that. Try again."};
+  try{r.start()}catch(e){$('msg').textContent='The microphone could not start. Tap Show answer instead.'}
+}
+
+function sayText(es){return es.split(',').map(p=>{p=p.trim();const m=p.match(/^el\/la (.+)$/);if(!m)return p;const w=m[1];if(/o\(a\)$/.test(w))return'el '+w.replace('o(a)','o')+', la '+w.replace('o(a)','a');if(/\(a\)$/.test(w))return'el '+w.replace('(a)','')+', la '+w.replace('(a)','a');return'el '+w+', la '+w}).join(', ')}
+function slug(es){return es.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+const player=new Audio();
+function robot(){
+  try{
+    const u=new SpeechSynthesisUtterance(sayText(cur.es));u.lang=LANG;u.rate=.9;
+    const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('es'));if(v)u.voice=v;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){}
+}
+function speak(quiet){
+  player.onerror=()=>{if(!quiet)robot()};
+  player.src='audio/'+slug(cur.es)+'.mp3';
+  const p=player.play();if(p&&p.catch)p.catch(()=>{if(!quiet)robot()});
+}
+
+function next(){
+  pos++;
+  if(pos<queue.length){show();return}
+  stopRec();
+  $('card').style.display='none';$('btns').innerHTML='';$('msg').textContent='';
+  const first=queue.filter(q=>!q.again).length;
+  const right=first-missed.length;
+  $('endT').textContent=missed.length===0?'¡Perfecto!':right>=first*.7?'¡Muy bien!':'¡Sigue practicando!';
+  $('endMsg').textContent=`${right} of ${first} right on the first try.`;
+  $('endList').innerHTML=missed.length?'<p style="font-weight:700;margin:12px 0 0">Practice these:</p><ul>'+missed.map(m=>`<li><b>${esc(m.en)}</b> = ${esc(m.es)}</li>`).join('')+'</ul>':'';
+  $('end').classList.add('on');$('again').focus();
+}
+
+$('btns').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='bMic')listen();
+  else if(b.id==='bShow'){stopRec();afterShow()}
+  else if(b.id==='bYes')mark(true);
+  else if(b.id==='bNo')mark(false);
+  else if(b.id==='bNext')next();
+});
+$('speak').addEventListener('click',()=>speak(false));
+$('again').addEventListener('click',start);
+$('dirs').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;dir=c.dataset.d;renderChips();start()});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;deck=DECKS[+c.dataset.i];renderChips();start()});
+
+renderChips();start();
+}
+</script>
+</body>
+</html>
