@@ -51,6 +51,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .ic{width:1em;height:1em;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
+
 </head>
 <body>
 <div class="app">
@@ -325,6 +327,37 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 <canvas id="fx" aria-hidden="true"></canvas>
 </div>
 
+<style>
+/* tablets: wider column in portrait, two columns in landscape */
+@media (min-width:700px){
+  .app{max-width:780px;padding-inline:32px}
+  .ttl{font-size:2.6rem;margin-top:16px}
+  .hero{padding:28px 28px 26px}.ringm{width:150px;height:150px}.htx h2{font-size:30px}.htx p{font-size:17px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .tt{min-height:150px}
+  .stage{max-height:600px;margin-top:24px}
+  .card{border-radius:36px}
+  .done,.streakv{width:100%;max-width:600px;margin-inline:auto}
+  .tv{width:100%}
+  .sheet .in{max-width:640px}
+}
+@media (min-width:1000px) and (orientation:landscape){
+  .app{max-width:1200px;padding-inline:40px}
+  .home.on{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);column-gap:40px;align-content:start;
+    grid-template-areas:"h h" "t lab" "hero grid" "seg grid" "rev grid" "test grid" "inst grid" "x grid";
+    grid-template-rows:auto auto auto auto auto auto auto 1fr}
+  .home .hdr{grid-area:h}.home .ttl{grid-area:t;align-self:end}.home .hero{grid-area:hero}.home .seg{grid-area:seg}
+  .home .review{grid-area:rev}.home .testc{grid-area:test}.home .install{grid-area:inst}
+  .home .lab{grid-area:lab;align-self:end;margin:0 4px 2px}.home .grid{grid-area:grid;align-self:start;margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #play.on{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:40px;grid-template-areas:"top top" "stage ctl"}
+  #play .top{grid-area:top}
+  #play .stage{grid-area:stage;max-height:none;min-height:0;height:calc(100dvh - 130px);margin-top:18px}
+  #play .ctl{grid-area:ctl;justify-content:center;min-height:0;padding:0}
+  .tv .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tv{max-width:none}
+}
+@media (min-width:1150px) and (orientation:landscape){.home .grid,.tv .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
 <script>
 {
 const RAW={
