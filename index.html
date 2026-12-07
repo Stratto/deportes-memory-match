@@ -2,113 +2,181 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cómo se dice">
 <title>¿Cómo se dice?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a gym-class scoreboard: loud, quick, encouraging
-   IDEA: a coach's flash card held up on court: English on the front, Spanish on the back
-   PICTURE: one big card, front and centre
-   COLOUR and TYPE: court navy, hardwood orange, white lines; Barlow Condensed for scores
-   LAYOUT: score strip, topic chips, the card, two big buttons */
-:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0d1530);--ink:light-dark(#14203f,#eef1f8);--navy:#14245e;--navy2:#1d3384;--org:#ff6a13;--ok:#1aa36b;--bad:#d93a3a;--card:light-dark(#fff,#1a2650);--line:light-dark(#d9d3c6,#2a3a6e);--soft:light-dark(#5b6584,#a9b3d1)}
+/* VOICE: calm, confident, encouraging, like a premium language app
+   IDEA: one flash card on a quiet table, a round mic like Speak or Babbel, results slide up from below
+   PICTURE: the card itself, large, with the word set big
+   COLOUR and TYPE: warm paper ground, ink, one coral-orange accent, soft green and red verdicts; SF Pro Rounded with Nunito fallback
+   LAYOUT: home (direction + topics), session (progress, card, mic), result sheet, summary */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#121212);--card:light-dark(#ffffff,#1e1e1e);--ink:light-dark(#1b1a17,#f2f0ea);--mute:light-dark(#77736a,#a19d94);--line:light-dark(#e7e3da,#2c2c2c);--track:light-dark(#ebe7de,#2a2a2a);--acc:#ff5a2e;--acc2:light-dark(#fff0ea,#3a2119);--ok:#1f9d55;--okbg:light-dark(#e8f7ee,#13291c);--bad:#e5484d;--badbg:light-dark(#fdecec,#2e1617);--sh:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(30,25,15,.08)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
-.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,14px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
+.view{display:none;flex:1;flex-direction:column}.view.on{display:flex}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="app">
 
 <style>
-header{background:var(--navy);color:#fff;border-bottom:6px solid var(--org);padding:14px 0}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font:800 clamp(28px,6vw,40px)/1.05 "Barlow Condensed",sans-serif;margin:0}
-.sub{margin:2px 0 0;color:#c7d0f0;font-size:14px}
-.score{display:flex;gap:8px;flex:none}
-.stat{background:#0a1640;border:2px solid #2d43a0;border-radius:10px;padding:4px 10px;text-align:center;min-width:64px}
-.stat b{display:block;font:800 28px/1 "Barlow Condensed",sans-serif;color:var(--org);font-variant-numeric:tabular-nums}
-.stat span{font-size:12px;color:#c7d0f0}
+.home h1{font-weight:900;font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:18px 0 6px}
+.home .lede{color:var(--mute);margin:0 0 22px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--track);border-radius:14px;padding:4px;gap:4px;margin-bottom:22px}
+.seg button{border-radius:10px;min-height:44px;font-weight:800;font-size:15px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.lab{font-size:13px;font-weight:800;color:var(--mute);margin:0 4px 8px}
+.topics{display:grid;gap:10px;padding-bottom:12px}
+.topic{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;padding:14px 16px;min-height:68px;text-align:left;box-shadow:var(--sh)}
+.topic .ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-weight:900}
+.topic b{display:block;font-weight:800;font-size:17px}
+.topic small{color:var(--mute);font-size:14px}
+.topic .chev{margin-left:auto;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin:10px 4px 0}
 </style>
-<header>
-  <div class="wrap">
-    <div><h1>¿Cómo se dice?</h1><p class="sub">Unidad 9 · Los deportes · Spanish ⇄ English</p></div>
-    <div class="score" aria-live="polite">
-      <div class="stat"><b id="sOk">0</b><span>Bien</span></div>
-      <div class="stat"><b id="sPos">1/10</b><span>Carta</span></div>
+<section class="view home on" id="home" aria-label="Elige un tema">
+  <h1>¿Cómo se dice?</h1>
+  <p class="lede">Sports vocabulary from Unidad 9. Say it, type it or flip it.</p>
+  <p class="lab">Practice direction</p>
+  <div class="seg" id="dirs" role="group" aria-label="Practice direction"></div>
+  <p class="lab">Choose a topic</p>
+  <div class="topics" id="topics"></div>
+  <p class="note">Every word comes from the class sheets. Speaking works in Safari or Chrome with the microphone allowed.</p>
+</section>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;height:44px}
+.x{flex:none;width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:var(--sh)}
+.x svg{width:18px;height:18px}
+.bar{flex:1;height:10px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .35s ease}
+.count{flex:none;font-weight:800;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:40px;text-align:right}
+.ask{text-align:center;color:var(--mute);font-weight:700;font-size:15px;margin:22px 0 12px}
+.card{position:relative;flex:1;min-height:260px;max-height:440px;background:var(--card);border-radius:28px;box-shadow:var(--sh);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px 22px;text-align:center}
+.word{font-weight:900;font-size:clamp(34px,10vw,50px);line-height:1.08;letter-spacing:-.015em;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.hint{color:var(--mute);font-weight:700;font-size:15px;margin:10px 0 0;min-height:22px}
+.flip{display:none;width:100%;border-top:2px dashed var(--line);margin-top:22px;padding-top:20px}
+.flip.on{display:block}
+.answer{font-weight:900;font-size:clamp(28px,8vw,40px);line-height:1.1;color:var(--acc);margin:0;text-wrap:balance}
+.spk{position:absolute;top:16px;left:16px;width:44px;height:44px;border-radius:14px;border:2px solid var(--line);display:none;place-items:center;color:var(--ink)}
+.spk.on{display:grid}
+.spk svg{width:22px;height:22px}
+</style>
+<section class="view" id="play" aria-label="Práctica">
+  <div class="top">
+    <button class="x" id="quit" type="button" aria-label="Back to topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="bar" role="progressbar" aria-label="Progress"><i id="barFill"></i></div>
+    <span class="count" id="count">1/10</span>
+  </div>
+  <p class="ask" id="ask"></p>
+  <div class="card" id="card">
+    <button class="spk" id="spk" type="button" aria-label="Play the Spanish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+    <p class="word" id="word"></p>
+    <p class="hint" id="hint"></p>
+    <div class="flip" id="flip"><p class="answer" id="answer"></p></div>
+  </div>
+
+<style>
+.ctl{display:flex;flex-direction:column;align-items:center;padding:22px 0 6px;min-height:212px}
+.mic{position:relative;width:88px;height:88px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(255,90,46,.35)}
+.mic svg{width:34px;height:34px}
+.mic::before{content:"";position:absolute;inset:-10px;border-radius:50%;background:var(--acc);opacity:0;z-index:-1}
+.mic.live::before{animation:ring 1.2s ease-out infinite}
+@keyframes ring{0%{transform:scale(.85);opacity:.35}100%{transform:scale(1.35);opacity:0}}
+.micl{font-weight:800;font-size:15px;margin:12px 0 0;color:var(--mute);min-height:22px;text-align:center}
+.alt{display:flex;gap:8px;margin-top:10px}
+.txt{min-height:44px;padding:0 16px;border-radius:12px;font-weight:800;font-size:15px;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.txt svg{width:18px;height:18px}
+.typer{display:none;width:100%;gap:10px;flex-direction:column}
+.typer.on{display:flex}
+.typer input{width:100%;min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);padding:0 18px;font-size:19px;font-weight:700}
+.typer input:focus{border-color:var(--acc);outline:none}
+.btn{min-height:56px;border-radius:16px;font-weight:900;font-size:18px;width:100%}
+.btn.pri{background:var(--acc);color:#fff;box-shadow:0 6px 16px rgba(255,90,46,.28)}
+.btn.sec{background:var(--card);box-shadow:var(--sh)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.selfq{display:none;width:100%;text-align:center}
+.selfq.on{display:block}
+.selfq p{font-weight:800;margin:0 0 12px}
+.btn.no{background:var(--badbg);color:var(--bad);border:2px solid color-mix(in srgb,var(--bad) 35%,transparent)}
+.btn.yes{background:var(--okbg);color:var(--ok);border:2px solid color-mix(in srgb,var(--ok) 35%,transparent)}
+</style>
+  <div class="ctl" id="ctl">
+    <div id="speakBox" style="display:flex;flex-direction:column;align-items:center">
+      <button class="mic" id="mic" type="button" aria-label="Tap and say the answer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <p class="micl" id="micl" aria-live="polite">Tap and say it</p>
+    </div>
+    <div class="alt" id="alt">
+      <button class="txt" id="typeBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>Type it</button>
+      <button class="txt" id="showBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Show answer</button>
+    </div>
+    <form class="typer" id="typer" autocomplete="off">
+      <input id="typeIn" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer">
+      <div class="row2"><button class="btn sec" id="typeCancel" type="button">Back</button><button class="btn pri" type="submit">Check</button></div>
+    </form>
+    <div class="selfq" id="selfq">
+      <p>Did you know it?</p>
+      <div class="row2"><button class="btn no" id="selfNo" type="button">Not yet</button><button class="btn yes" id="selfYes" type="button">Yes</button></div>
     </div>
   </div>
-</header>
+</section>
 
 <style>
-.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 10px;scrollbar-width:thin}
-.chip{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px}
-.chip[aria-pressed=true]{background:var(--org);border-color:var(--org);color:#fff}
-.dirs{padding-top:0}.dirs .chip[aria-pressed=true]{background:var(--navy2);border-color:var(--navy2)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.sheet .in{max-width:520px;margin:0 auto;border-radius:26px 26px 0 0;padding:20px 20px max(20px,env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.12)}
+.sheet.ok .in{background:var(--okbg)}.sheet.bad .in{background:var(--badbg)}
+.vt{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px;margin:0}
+.ok .vt{color:var(--ok)}.bad .vt{color:var(--bad)}
+.vt svg{width:28px;height:28px;flex:none}
+.vs{margin:6px 0 0;font-weight:700}
+.vh{margin:4px 0 16px;color:var(--mute);font-size:15px}
+.ok .btn.go{background:var(--ok);color:#fff}.bad .btn.go{background:var(--bad);color:#fff}
 </style>
-<nav class="wrap"><div class="chips" id="chips" role="group" aria-label="Elige el tema"></div><div class="chips dirs" id="dirs" role="group" aria-label="Direction"></div></nav>
+<div class="sheet" id="sheet" role="status" aria-live="polite">
+  <div class="in">
+    <p class="vt" id="vt"></p>
+    <p class="vs" id="vs"></p>
+    <p class="vh" id="vh"></p>
+    <button class="btn go" id="go" type="button">Continue</button>
+  </div>
+</div>
 
 <style>
-.card{background:var(--card);border-radius:18px;border:3px solid var(--navy2);border-top-width:14px;box-shadow:0 5px 0 rgba(0,0,0,.18);padding:22px 18px 20px;text-align:center;margin-top:6px}
-.ask{font-size:14px;color:var(--soft);margin:0}
-.en{font:800 clamp(34px,9vw,52px)/1.05 "Barlow Condensed",sans-serif;margin:8px 0 4px;text-wrap:balance}
-.hint{font-size:15px;color:var(--soft);min-height:22px;margin:0}
-.ans{margin:18px 0 0;padding-top:16px;border-top:2px dashed var(--line);display:none}
-.ans.on{display:block}
-.es{font:800 clamp(30px,8vw,46px)/1.1 "Barlow Condensed",sans-serif;color:var(--org);margin:0;text-wrap:balance}
-.heard{font-size:15px;margin:8px 0 0;color:var(--soft)}
-.verdict{font:800 26px/1.2 "Barlow Condensed",sans-serif;margin:8px 0 0}
-.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
-.listen{border:2px solid var(--line);background:none;border-radius:999px;padding:6px 14px;min-height:44px;margin-top:10px;font-weight:600;font-size:15px;display:inline-flex;gap:6px;align-items:center}
-.listen svg,.big svg{width:22px;height:22px}
+.done{align-items:center;text-align:center;justify-content:center;gap:4px}
+.ringwrap{position:relative;width:170px;height:170px;margin:10px auto 14px}
+.ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringwrap b{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:42px}
+.done h2{font-weight:900;font-size:34px;margin:0}
+.done .sub{color:var(--mute);margin:4px 0 18px}
+.miss{width:100%;text-align:left;background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:6px 16px;margin-bottom:18px}
+.miss div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.miss div:last-child{border:0}
+.miss span:last-child{font-weight:800;color:var(--acc);text-align:right}
+.done .btn{margin-top:10px}
 </style>
-<main class="wrap">
-  <section class="card" id="card">
-    <p class="ask" id="ask"></p>
-    <p class="en" id="en"></p>
-    <p class="hint" id="hint"></p>
-    <div class="ans" id="ans">
-      <p class="es" id="es"></p>
-      <p class="heard" id="heard"></p>
-      <p class="verdict" id="verdict"></p>
-      <button class="listen" id="speak" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Hear the Spanish</button>
-    </div>
-  </section>
+<section class="view done" id="done" aria-live="polite">
+  <div class="ringwrap"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--track)" stroke-width="9"/><circle id="ringArc" cx="50" cy="50" r="44" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5" style="transition:stroke-dashoffset .8s ease"/></svg><b id="score"></b></div>
+  <h2 id="doneT"></h2>
+  <p class="sub" id="doneS"></p>
+  <div class="miss" id="miss"></div>
+  <button class="btn pri" id="again" type="button">Practice again</button>
+  <button class="btn sec" id="home2" type="button">Choose another topic</button>
+</section>
 
-<style>
-.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 0}
-.big{border:0;border-radius:14px;min-height:64px;font:800 24px/1 "Barlow Condensed",sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px}
-.mic{background:var(--org);color:#fff}
-.mic.live{animation:pulse 1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,106,19,.3)}}
-.show{background:var(--navy);color:#fff}
-.yes{background:var(--ok);color:#fff}.no{background:var(--bad);color:#fff}
-.next{background:var(--navy);color:#fff;grid-column:1/-1}
-.only{grid-column:1/-1}
-.msg{font-size:14px;color:var(--soft);text-align:center;min-height:20px;margin:10px 0 0}
-</style>
-  <div class="btns" id="btns"></div>
-  <p class="msg" id="msg" aria-live="polite"></p>
-
-<style>
-.end{display:none;background:var(--card);border-radius:18px;border-top:12px solid var(--org);padding:20px;margin-top:6px}
-.end.on{display:block}
-.end h2{font:800 40px/1.05 "Barlow Condensed",sans-serif;margin:0}
-.end ul{padding-left:20px;margin:8px 0 16px}
-.foot{font-size:13px;color:var(--soft);margin:24px 0 32px}
-</style>
-  <section class="end" id="end" aria-live="polite">
-    <h2 id="endT"></h2>
-    <p id="endMsg"></p>
-    <div id="endList"></div>
-    <button class="big next" id="again" type="button" style="width:100%">Jugar otra vez</button>
-  </section>
-  <p class="foot">Vocabulary from Español B, Unidad 9 and Unidad 5. Saying it aloud needs a microphone and works best in Chrome or Safari.</p>
-</main>
+</div>
 
 <script>
 {
@@ -274,15 +342,12 @@ I don't. (after a yes)|A mí no.`
 };
 const DECKS=Object.entries(RAW).map(([name,txt])=>({name,w:txt.split('\n').map(l=>{const[en,es,h]=l.split('|');return{en,es,h:h||''}})}));
 DECKS.unshift({name:'Todo',w:DECKS.flatMap(d=>d.w)});
-const ROUND=10;
+const ROUND=10,LANG='es-MX';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const LANG='es-MX';
-const DIRS=[['es','English → Español'],['en','Español → English'],['mix','Mixed']];
-let dir='es',deck=DECKS[0],queue=[],pos=0,ok=0,seen=0,missed=[],cur=null,done=false,rec=null;
-
-const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const DIRS=[['es','EN → ES'],['en','ES → EN'],['mix','Mixed']];
+let dir='es',deck=DECKS[0],queue=[],pos=0,missed=[],firstRight=0,cur=null,done=false,rec=null,recTimer=0;
 
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿?¡!.,;:"]/g,' ').replace(/\s+/g,' ').trim()}
 function variants(es){
@@ -294,130 +359,144 @@ function variants(es){
   }
   return[...out];
 }
-function variantsEn(en){
-  const out=new Set();
-  for(let p of en.split(',')){const n=norm(p.replace(/\(.*?\)/g,''));out.add(n);out.add(n.replace(/^(the|a|an|to) /,''))}
-  return[...out];
-}
+function variantsEn(en){const out=new Set();for(let p of en.split(',')){const n=norm(p.replace(/\(.*?\)/g,''));out.add(n);out.add(n.replace(/^(the|a|an|to) /,''))}return[...out]}
 function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
 function matches(heard,c){
   const t=norm(heard),tc=t.replace(/^(el|la|los|las|un|una|the|a|an|to) /,'');
+  if(!t)return false;
   return(c.d==='es'?variants(c.es):variantsEn(c.en)).some(v=>t===v||(' '+t+' ').includes(' '+v+' ')||lev(tc,v)<=(v.length>6?2:v.length>3?1:0));
 }
-
+function sayText(es){return es.split(',').map(p=>{p=p.trim();const m=p.match(/^el\/la (.+)$/);if(!m)return p;const w=m[1];if(/o\(a\)$/.test(w))return'el '+w.replace('o(a)','o')+', la '+w.replace('o(a)','a');if(/\(a\)$/.test(w))return'el '+w.replace('(a)','')+', la '+w.replace('(a)','a');return'el '+w+', la '+w}).join(', ')}
+function slug(es){return es.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-function renderChips(){$('chips').innerHTML=DECKS.map((d,i)=>`<button class="chip" data-i="${i}" aria-pressed="${d===deck}">${esc(d.name)}</button>`).join('');$('dirs').innerHTML=DIRS.map(([k,l])=>`<button class="chip" data-d="${k}" aria-pressed="${k===dir}">${l}</button>`).join('')}
-
-function start(){
-  stopRec();
-  queue=shuffle([...deck.w]).slice(0,ROUND).map(w=>({...w,again:false,d:dir==='mix'?(Math.random()<.5?'es':'en'):dir}));
-  pos=0;ok=0;seen=0;missed=[];
-  $('end').classList.remove('on');$('card').style.display='';
-  show();
-}
-
-function show(){
-  cur=queue[pos];done=false;
-  const toEs=cur.d==='es';
-  $('ask').textContent=toEs?'How do you say this in Spanish?':'What does this mean in English?';
-  $('en').textContent=toEs?cur.en:cur.es;
-  $('hint').textContent=cur.h?`(${cur.h})`:(cur.again?'Second try!':'');
-  $('es').textContent=toEs?cur.es:cur.en;
-  $('card').style.borderColor=toEs?'var(--navy2)':'var(--org)';
-  $('heard').textContent='';$('verdict').textContent='';$('verdict').className='verdict';
-  $('ans').classList.remove('on');$('msg').textContent='';
-  $('btns').innerHTML=(SR?`<button class="big mic" id="bMic" type="button">${MIC}Say it</button>`:'')+`<button class="big show${SR?'':' only'}" id="bShow" type="button">Show answer</button>`;
-  stats();
-}
-
-function stats(){$('sOk').textContent=ok;$('sPos').textContent=Math.min(pos+1,queue.length)+'/'+queue.length}
-
-function reveal(){$('ans').classList.add('on');speak(true)}
-
-function mark(right){
-  if(done)return;done=true;seen++;
-  if(right)ok++;
-  else{if(!missed.includes(cur))missed.push(cur);if(!cur.again)queue.push({...cur,again:true})}
-  $('btns').innerHTML='<button class="big next" id="bNext" type="button">Siguiente →</button>';
-  stats();$('bNext').focus();
-}
-
-function verdict(right){
-  const v=$('verdict');v.textContent=right?'¡Correcto!':'Casi… this is the answer';v.className='verdict '+(right?'ok':'bad');
-}
-
-function afterShow(){
-  reveal();
-  $('btns').innerHTML='<button class="big yes" id="bYes" type="button">I knew it</button><button class="big no" id="bNo" type="button">Not yet</button>';
-}
-
-function stopRec(){if(rec){try{rec.abort()}catch(e){}rec=null}}
-
-function listen(){
-  stopRec();
-  const r=new SR();rec=r;
-  r.lang=cur.d==='es'?LANG:'en-US';r.interimResults=false;r.maxAlternatives=5;
-  const b=$('bMic');b.classList.add('live');b.lastChild.textContent='Listening…';
-  $('msg').textContent=cur.d==='es'?'Say it in Spanish now.':'Say it in English now.';
-  let got=false;
-  r.onresult=e=>{
-    got=true;
-    const alts=[...e.results[0]].map(a=>a.transcript);
-    const right=alts.some(a=>matches(a,cur));
-    $('heard').textContent='You said: "'+(right?alts.find(a=>matches(a,cur)):alts[0])+'"';
-    reveal();verdict(right);mark(right);
-  };
-  r.onerror=e=>{
-    $('msg').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone is blocked. Allow it in your browser, or tap Show answer.':e.error==='no-speech'?"I didn't hear anything. Try again.":'Something went wrong with the microphone. Try again.';
-  };
-  r.onend=()=>{rec=null;const m=$('bMic');if(m){m.classList.remove('live');m.lastChild.textContent='Say it'}if(!got&&!$('msg').textContent.startsWith('The')&&!$('msg').textContent.startsWith("I didn't")&&!$('msg').textContent.startsWith('Something'))$('msg').textContent="I didn't catch that. Try again."};
-  try{r.start()}catch(e){$('msg').textContent='The microphone could not start. Tap Show answer instead.'}
-}
-
-function sayText(es){return es.split(',').map(p=>{p=p.trim();const m=p.match(/^el\/la (.+)$/);if(!m)return p;const w=m[1];if(/o\(a\)$/.test(w))return'el '+w.replace('o(a)','o')+', la '+w.replace('o(a)','a');if(/\(a\)$/.test(w))return'el '+w.replace('(a)','')+', la '+w.replace('(a)','a');return'el '+w+', la '+w}).join(', ')}
-function slug(es){return es.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
-const player=new Audio();
-function robot(){
-  try{
-    const u=new SpeechSynthesisUtterance(sayText(cur.es));u.lang=LANG;u.rate=.9;
-    const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('es'));if(v)u.voice=v;
-    speechSynthesis.cancel();speechSynthesis.speak(u);
-  }catch(e){}
-}
+/* audio: one element, unlocked on the first tap so iPhone lets it play later */
+const player=new Audio();player.preload='auto';player.setAttribute('playsinline','');
+let unlocked=false;
+function unlock(){if(unlocked)return;unlocked=true;try{player.muted=true;player.src='audio/'+slug(cur?cur.es:'el-deporte')+'.mp3';const p=player.play();if(p&&p.then)p.then(()=>{player.pause();player.muted=false}).catch(()=>{player.muted=false})}catch(e){player.muted=false}}
+function robot(){try{const u=new SpeechSynthesisUtterance(sayText(cur.es));u.lang=LANG;u.rate=.9;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('es'));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function speak(quiet){
-  player.onerror=()=>{if(!quiet)robot()};
+  if(rec)return;
+  player.muted=false;player.onerror=()=>{if(!quiet)robot()};
   player.src='audio/'+slug(cur.es)+'.mp3';
   const p=player.play();if(p&&p.catch)p.catch(()=>{if(!quiet)robot()});
 }
 
+/* home */
+function renderHome(){
+  $('dirs').innerHTML=DIRS.map(([k,l])=>`<button type="button" data-d="${k}" aria-pressed="${k===dir}">${l}</button>`).join('');
+  $('topics').innerHTML=DECKS.map((d,i)=>`<button class="topic" type="button" data-i="${i}"><span class="ic">${esc(d.name[0])}</span><span><b>${esc(d.name)}</b><small>${d.w.length} words</small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
+}
+function view(id){for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id===id);window.scrollTo(0,0)}
+
+/* session */
+function start(list){
+  stopRec();hideSheet();
+  queue=shuffle([...(list||deck.w)]).slice(0,ROUND).map(w=>({...w,again:false,d:dir==='mix'?(Math.random()<.5?'es':'en'):dir}));
+  pos=0;missed=[];firstRight=0;view('play');show();
+}
+function mode(m){
+  $('speakBox').style.display=m==='idle'&&SR?'flex':'none';
+  $('alt').style.display=m==='idle'?'flex':'none';
+  $('typer').classList.toggle('on',m==='type');
+  $('selfq').classList.toggle('on',m==='self');
+}
+function show(){
+  cur=queue[pos];done=false;
+  const toEs=cur.d==='es';
+  $('ask').textContent=toEs?'How do you say this in Spanish?':'What does this mean in English?';
+  $('word').textContent=toEs?cur.en:cur.es;
+  $('hint').textContent=cur.h?`(${cur.h})`:(cur.again?'One more try':'');
+  $('answer').textContent=toEs?cur.es:cur.en;
+  $('flip').classList.remove('on');
+  $('spk').classList.toggle('on',!toEs);
+  $('micl').textContent=SR?(toEs?'Tap and say it in Spanish':'Tap and say it in English'):'';
+  $('typeIn').value='';$('typeIn').lang=toEs?'es':'en';$('typeIn').placeholder=toEs?'Escribe en español…':'Type in English…';
+  $('typeBtn').style.display='';
+  $('typeCancel').textContent=SR?'Back':'Show answer';
+  mode(SR?'idle':'type');
+  $('count').textContent=Math.min(pos+1,queue.length)+'/'+queue.length;
+  $('barFill').style.width=(pos/queue.length*100)+'%';
+  if(!SR)$('micl').textContent='';
+}
+function reveal(){$('flip').classList.add('on');$('spk').classList.add('on');speak(true)}
+function grade(right){
+  if(done)return;done=true;
+  if(right){if(!cur.again)firstRight++}
+  else{if(!missed.includes(cur))missed.push(cur);if(!cur.again)queue.push({...cur,again:true})}
+}
+const ICO_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg>';
+const ICO_BAD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9 9l6 6M15 9l-6 6"/></svg>';
+function verdict(right,said){
+  reveal();grade(right);mode('none');
+  const s=$('sheet');s.className='sheet on '+(right?'ok':'bad');
+  $('vt').innerHTML=(right?ICO_OK:ICO_BAD)+(right?['¡Correcto!','¡Muy bien!','¡Perfecto!','¡Eso es!'][Math.floor(Math.random()*4)]:'Not quite');
+  $('vs').textContent=(right?'':'Answer: ')+(cur.d==='es'?cur.es:cur.en);
+  $('vh').textContent=said?'You said: “'+said+'”':'';
+  $('go').focus();
+}
+function hideSheet(){$('sheet').className='sheet'}
 function next(){
-  pos++;
+  hideSheet();pos++;
   if(pos<queue.length){show();return}
+  finish();
+}
+function finish(){
   stopRec();
-  $('card').style.display='none';$('btns').innerHTML='';$('msg').textContent='';
-  const first=queue.filter(q=>!q.again).length;
-  const right=first-missed.length;
-  $('endT').textContent=missed.length===0?'¡Perfecto!':right>=first*.7?'¡Muy bien!':'¡Sigue practicando!';
-  $('endMsg').textContent=`${right} of ${first} right on the first try.`;
-  $('endList').innerHTML=missed.length?'<p style="font-weight:700;margin:12px 0 0">Practice these:</p><ul>'+missed.map(m=>`<li><b>${esc(m.en)}</b> = ${esc(m.es)}</li>`).join('')+'</ul>':'';
-  $('end').classList.add('on');$('again').focus();
+  const total=queue.filter(q=>!q.again).length;
+  $('score').textContent=firstRight+'/'+total;
+  $('doneT').textContent=firstRight===total?'¡Perfecto!':firstRight>=total*.7?'¡Muy bien!':'¡Sigue así!';
+  $('doneS').textContent=missed.length?`${firstRight} of ${total} right first time. Review these:`:`All ${total} right first time.`;
+  $('miss').style.display=missed.length?'':'none';
+  $('miss').innerHTML=missed.map(m=>`<div><span>${esc(m.en)}</span><span>${esc(m.es)}</span></div>`).join('');
+  $('again').textContent=missed.length?'Practice these again':'Practice again';
+  view('done');
+  requestAnimationFrame(()=>{$('ringArc').style.strokeDashoffset=276.5*(1-firstRight/Math.max(total,1))});
 }
 
-$('btns').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.id==='bMic')listen();
-  else if(b.id==='bShow'){stopRec();afterShow()}
-  else if(b.id==='bYes')mark(true);
-  else if(b.id==='bNo')mark(false);
-  else if(b.id==='bNext')next();
-});
-$('speak').addEventListener('click',()=>speak(false));
-$('again').addEventListener('click',start);
-$('dirs').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;dir=c.dataset.d;renderChips();start()});
-$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;deck=DECKS[+c.dataset.i];renderChips();start()});
+/* speaking: interim results so iPhone Safari works, with a safety stop */
+function stopRec(){clearTimeout(recTimer);if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}$('mic').classList.remove('live')}
+function listen(){
+  if(rec){stopRec();$('micl').textContent='Tap and say it';return}
+  try{player.pause()}catch(e){}
+  const r=new SR();rec=r;
+  r.lang=cur.d==='es'?LANG:'en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=3;
+  let last='',finished=false;
+  const end=(said)=>{if(finished)return;finished=true;stopRec();if(said!=null)verdict(matches(said,cur),said)};
+  $('mic').classList.add('live');$('micl').textContent='Listening…';
+  r.onresult=e=>{
+    for(let i=0;i<e.results.length;i++)for(let j=0;j<e.results[i].length;j++){const t=e.results[i][j].transcript;if(matches(t,cur)){end(t);return}}
+    last=[...e.results].map(x=>x[0].transcript).join(' ').trim();
+    $('micl').textContent='“'+last+'”';
+    if(e.results[e.results.length-1].isFinal)end(last);
+  };
+  r.onerror=e=>{
+    finished=true;stopRec();
+    const m={'not-allowed':'Microphone blocked. Allow it for this site, or type your answer.','service-not-allowed':'On iPhone, turn on Siri & Dictation in Settings, open this page in Safari, or type your answer.','no-speech':"I didn't hear anything. Tap and try again.",'audio-capture':'No microphone found. Type your answer instead.','network':'Speech needs internet. Type your answer instead.'};
+    $('micl').textContent=m[e.error]||'Speaking didn’t work. Tap to try again, or type it.';
+  };
+  r.onend=()=>{if(finished)return;if(last)end(last);else{finished=true;stopRec();$('micl').textContent="I didn't catch that. Tap and try again."}};
+  recTimer=setTimeout(()=>{if(rec===r){try{r.stop()}catch(e){}}},7000);
+  try{r.start()}catch(e){finished=true;stopRec();$('micl').textContent='The microphone couldn’t start. Type your answer instead.'}
+}
 
-renderChips();start();
+/* events */
+$('dirs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dir=b.dataset.d;renderHome()});
+$('topics').addEventListener('click',e=>{const b=e.target.closest('.topic');if(!b)return;deck=DECKS[+b.dataset.i];start()});
+$('mic').addEventListener('click',()=>{unlock();listen()});
+$('showBtn').addEventListener('click',()=>{unlock();stopRec();reveal();mode('self')});
+$('typeBtn').addEventListener('click',()=>{unlock();stopRec();mode('type');$('typeIn').focus()});
+$('typeCancel').addEventListener('click',()=>{if(SR)mode('idle');else{reveal();mode('self')}});
+$('typer').addEventListener('submit',e=>{e.preventDefault();const v=$('typeIn').value.trim();if(!v){$('typeIn').focus();return}$('typeIn').blur();verdict(matches(v,cur),v)});
+$('selfYes').addEventListener('click',()=>{grade(true);next()});
+$('selfNo').addEventListener('click',()=>{grade(false);next()});
+$('go').addEventListener('click',next);
+$('spk').addEventListener('click',()=>{unlock();speak(false)});
+$('quit').addEventListener('click',()=>{stopRec();hideSheet();view('home')});
+$('again').addEventListener('click',()=>start(missed.length?missed.map(({again,d,...w})=>w):null));
+$('home2').addEventListener('click',()=>view('home'));
+
+renderHome();
 }
 </script>
 </body>
