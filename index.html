@@ -427,6 +427,8 @@ es:{quick:'Mezcla rápida',quickSub:'10 palabras de todos los temas',start:'Empe
  perfect:'¡Perfecto!',good:'¡Muy bien!',keep:'¡Sigue así!',of:'de',subMiss:n=>`${n} correctas a la primera. Repasa estas:`,subAll:'¡Todas correctas a la primera!',againMiss:'Practicar estas otra vez',again:'Practicar otra vez',home:'Volver a los temas',streak:n=>n+' días seguidos',
  err:{'not-allowed':'Micrófono bloqueado. Permítelo para esta página o escribe tu respuesta.','service-not-allowed':'En iPhone, activa Siri y Dictado en Ajustes y abre esta página en Safari. O escribe tu respuesta.','no-speech':'No te oí. Toca e inténtalo otra vez.','audio-capture':'No hay micrófono. Escribe tu respuesta.','network':'Para hablar necesitas internet. Escribe tu respuesta.'},errX:'No funcionó. Toca para intentarlo otra vez o escríbelo.',noCatch:'No te entendí. Toca e inténtalo otra vez.',noStart:'El micrófono no pudo empezar. Escribe tu respuesta.'}};
 let ui='en';
+const NAME_EN={'Todo':'Everything','General':'General','Verbos':'Verbs','Deportes':'Sports','Uniforme y colores':'Uniform and colors','Fútbol, béisbol, básquet':'Soccer, baseball, basketball','Tenis, natación, Olímpicos':'Tennis, swimming, Olympics','Verbos que cambian':'Stem-changing verbs','Gustar':'Likes and dislikes'};
+const nm=n=>ui==='en'?(NAME_EN[n]||n):n;
 const homeLang=()=>dir==='en'?'es':'en';
 const cardLang=()=>cur&&cur.d==='en'?'es':'en';
 const tr=k=>T[ui][k];
@@ -468,7 +470,7 @@ function renderHome(){
   const i=DIRS.indexOf(dir);
   $('dirs').innerHTML='<i id="segPill"></i>'+DIRS.map((k,n)=>`<button type="button" data-d="${k}" aria-pressed="${k===dir}">${tr('dirs')[n]}</button>`).join('');
   $('segPill').style.transform=`translateX(${i*100}%)`;
-  $('topics').innerHTML=DECKS.map((d,n)=>{const ic=ICONS[d.name]||['38',''];const best=store.get('best-'+d.name+'-'+dir,null);return`<button class="topic" type="button" data-i="${n}"><span class="tile" style="--h:${ic[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[1]}</svg></span><span class="tx"><b>${esc(d.name)}</b><small>${d.w.length} ${tr('words')}${best?` · ${tr('best')} <em>${best}/10</em>`:''}</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}).join('');
+  $('topics').innerHTML=DECKS.map((d,n)=>{const ic=ICONS[d.name]||['38',''];const best=store.get('best-'+d.name+'-'+dir,null);return`<button class="topic" type="button" data-i="${n}"><span class="tile" style="--h:${ic[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[1]}</svg></span><span class="tx"><b>${esc(nm(d.name))}</b><small>${d.w.length} ${tr('words')}${best?` · ${tr('best')} <em>${best}/10</em>`:''}</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}).join('');
   const n=streak();$('streakN').textContent=n;$('streak').style.visibility=n?'visible':'hidden';$('streak').setAttribute('aria-label',tr('streak')(n));
 }
 function view(id){for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id===id);window.scrollTo(0,0)}
